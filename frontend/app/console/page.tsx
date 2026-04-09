@@ -5,7 +5,6 @@ import { useMagiRun } from "@/hooks/useMagiRun";
 import { useConversations } from "@/hooks/useConversations";
 import { useThreadHistory } from "@/hooks/useThreadHistory";
 import PromptComposer from "@/components/console/PromptComposer";
-import AgentGrid from "@/components/console/AgentGrid";
 import ArbitrationPanel from "@/components/console/ArbitrationPanel";
 import StatusBar from "@/components/console/StatusBar";
 import ConversationSidebar from "@/components/console/ConversationSidebar";
@@ -111,16 +110,16 @@ export default function ConsolePage() {
           id="console-scroll"
         >
           {/* ── Thread header ───────────────────────────────────────────── */}
-          <div className="mb-4 flex items-center justify-between">
+          <div className="mb-5 flex items-center justify-between">
             <div>
-              <h1 className="font-mono text-base font-bold text-magi-mel glow-mel tracking-widest uppercase">
+              <h1 className="font-mono text-sm font-bold text-magi-text tracking-wider uppercase">
                 {activeConversation?.title ?? "MAGI Console"}
               </h1>
-              <p className="text-magi-dim text-xs mt-0.5">
-                {activeId
-                  ? "Thread active — queries will be linked to this conversation"
-                  : "No active thread — start a new conversation or submit a standalone query"}
-              </p>
+              {!activeId && (
+                <p className="text-magi-dim/50 text-xs mt-0.5 font-mono">
+                  No active thread
+                </p>
+              )}
             </div>
             {activeId && (
               <button
@@ -129,9 +128,9 @@ export default function ConsolePage() {
                   clearThread();
                   reset();
                 }}
-                className="text-[10px] font-mono text-magi-dim hover:text-magi-mel transition-colors border border-magi-border hover:border-magi-mel/40 px-2 py-1 rounded-sm"
+                className="text-[10px] font-mono text-magi-dim/50 hover:text-magi-dim transition-colors"
               >
-                ✕ Detach
+                ✕ detach
               </button>
             )}
           </div>
@@ -161,12 +160,39 @@ export default function ConsolePage() {
           )}
 
           {loading && (
-            <section className="mb-5">
-              <p className="font-mono text-[10px] text-magi-dim tracking-widest mb-2.5 uppercase">
-                Agent Responses
-              </p>
-              <AgentGrid agents={[]} loading={true} />
-            </section>
+            <div className="mb-6 ml-8">
+              <div
+                className="relative overflow-hidden"
+                style={{
+                  background: "#0e1117",
+                  border: "1px solid #1e2530",
+                  borderRadius: "2px",
+                  borderLeft: "2px solid #c1121f",
+                }}
+              >
+                <div className="px-5 py-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="font-mono text-[10px] tracking-widest text-magi-accent/60 uppercase font-bold">
+                      MAGI
+                    </span>
+                    <span className="text-magi-dim/30 font-mono text-[10px]">·</span>
+                    <span className="font-mono text-[10px] text-magi-dim/40">Processing deliberation...</span>
+                  </div>
+                  <div className="space-y-2">
+                    {[85, 70, 55].map((w, i) => (
+                      <div
+                        key={i}
+                        className="h-3 rounded-sm bg-magi-border/60"
+                        style={{
+                          width: `${w}%`,
+                          animation: `pulse 1.5s ease-in-out ${i * 0.2}s infinite`,
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </div>
           )}
 
           {/* ── Prompt composer ─────────────────────────────────────────── */}
@@ -176,21 +202,26 @@ export default function ConsolePage() {
 
           {/* ── Idle / empty state ──────────────────────────────────────── */}
           {status === "idle" && !hasThread && !loadingThread && (
-            <div className="flex flex-col items-center justify-center py-20 text-center">
-              <div className="w-12 h-12 mb-5 relative">
-                <div className="absolute inset-0 border border-magi-mel/20 rotate-45 animate-pulse" />
-                <div className="absolute inset-2 border border-magi-mel/40 rotate-45" />
-                <div className="absolute inset-4 border border-magi-mel/70 rotate-45" />
+            <div className="flex flex-col items-center justify-center py-24 text-center">
+              {/* MAGI triple-block motif */}
+              <div className="flex gap-1.5 mb-6">
+                {[0.25, 0.45, 0.65].map((opacity, i) => (
+                  <div
+                    key={i}
+                    className="w-2 h-8 rounded-sm bg-magi-accent"
+                    style={{ opacity }}
+                  />
+                ))}
               </div>
-              <p className="font-mono text-magi-dim text-xs tracking-widest">
-                MAGI STANDBY — AWAITING INPUT
+              <p className="font-mono text-magi-dim/60 text-[11px] tracking-widest uppercase mb-1">
+                MAGI · Standby
               </p>
-              <p className="text-magi-dim/50 text-xs mt-2 max-w-xs">
+              <p className="text-magi-dim/30 text-xs mt-1">
                 Press{" "}
-                <kbd className="px-1.5 py-0.5 bg-magi-surface border border-magi-border rounded text-[10px] font-mono">
+                <kbd className="px-1 py-0.5 bg-magi-surface border border-magi-border text-[10px] font-mono">
                   Ctrl+Enter
                 </kbd>{" "}
-                to engage
+                to submit
               </p>
             </div>
           )}
