@@ -16,6 +16,7 @@ export default function PromptComposer({ onSubmit, loading }: PromptComposerProp
     const trimmed = value.trim();
     if (!trimmed || loading) return;
     onSubmit(trimmed);
+    setValue("");
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -26,17 +27,26 @@ export default function PromptComposer({ onSubmit, loading }: PromptComposerProp
   };
 
   return (
-    <div className="panel p-4 border border-magi-border relative">
-      {/* Corner accents */}
-      <div className="absolute top-0 left-0 w-8 h-px bg-magi-mel opacity-60" />
-      <div className="absolute top-0 left-0 w-px h-8 bg-magi-mel opacity-60" />
-      <div className="absolute bottom-0 right-0 w-8 h-px bg-magi-mel opacity-60" />
-      <div className="absolute bottom-0 right-0 w-px h-8 bg-magi-mel opacity-60" />
+    <div
+      className="relative overflow-hidden"
+      style={{
+        background: "#0C1018",
+        border: "1px solid #1C2535",
+        borderRadius: "2px",
+        borderTop: "2px solid #c1121f",
+      }}
+    >
+      {/* Top label */}
+      <div className="flex items-center justify-between px-5 pt-4 pb-2">
+        <span className="font-mono text-[10px] tracking-[0.2em] text-magi-dim/60 uppercase">
+          Query Input
+        </span>
+        <span className="font-mono text-[10px] text-magi-dim/40">
+          Ctrl+Enter to submit
+        </span>
+      </div>
 
-      <p className="font-mono text-xs text-magi-dim tracking-widest mb-3">
-        INPUT QUERY — CTRL+ENTER TO ENGAGE
-      </p>
-
+      {/* Textarea */}
       <textarea
         ref={textareaRef}
         value={value}
@@ -45,23 +55,24 @@ export default function PromptComposer({ onSubmit, loading }: PromptComposerProp
         disabled={loading}
         rows={4}
         placeholder="Enter your query for the MAGI system..."
-        className="w-full bg-transparent border border-magi-border rounded-sm p-3 
-                   text-magi-text text-sm font-sans resize-none outline-none 
-                   placeholder:text-magi-dim/50
-                   focus:border-magi-mel/60 focus:shadow-[0_0_12px_rgba(0,180,216,0.15)]
-                   transition-all duration-200 disabled:opacity-50"
+        className="w-full bg-transparent px-5 py-3
+                   text-magi-text text-sm font-sans resize-none outline-none
+                   placeholder:text-magi-dim/30
+                   disabled:opacity-50"
+        style={{ lineHeight: 1.7 }}
       />
 
-      <div className="flex items-center justify-between mt-3">
-        <span className="font-mono text-xs text-magi-dim">
-          {value.length}/8000
+      {/* Footer */}
+      <div className="flex items-center justify-between px-5 py-3 border-t border-magi-border/60">
+        <span className="font-mono text-[10px] text-magi-dim/30">
+          {value.length > 0 ? `${value.length} chars` : ""}
         </span>
 
         <div className="flex items-center gap-3">
-          {value && (
+          {value && !loading && (
             <button
               onClick={() => setValue("")}
-              className="font-mono text-xs text-magi-dim hover:text-magi-text transition-colors"
+              className="font-mono text-[11px] text-magi-dim/40 hover:text-magi-dim transition-colors tracking-widest"
             >
               CLEAR
             </button>
@@ -69,21 +80,21 @@ export default function PromptComposer({ onSubmit, loading }: PromptComposerProp
           <motion.button
             onClick={handleSubmit}
             disabled={!value.trim() || loading}
-            className="btn-primary relative overflow-hidden"
+            className="btn-primary text-[11px] px-6 py-2 tracking-widest"
             whileTap={{ scale: 0.97 }}
           >
             {loading ? (
-              <>
+              <span className="flex items-center gap-2">
                 <motion.span
                   animate={{ opacity: [1, 0.3, 1] }}
                   transition={{ repeat: Infinity, duration: 0.8 }}
                 >
                   ▶
                 </motion.span>
-                PROCESSING...
-              </>
+                PROCESSING
+              </span>
             ) : (
-              <>▶ ENGAGE MAGI</>
+              <>▶ ENGAGE</>
             )}
           </motion.button>
         </div>

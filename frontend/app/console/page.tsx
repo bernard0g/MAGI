@@ -105,20 +105,21 @@ export default function ConsolePage() {
 
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto grid-bg p-5"
+          className="flex-1 overflow-y-auto grid-bg p-6 md:p-8"
           id="console-scroll"
         >
           {/* ── Thread header ───────────────────────────────────────────── */}
-          <div className="mb-5 flex items-center justify-between">
+          <div className="mb-8 flex items-start justify-between">
             <div>
-              <h1 className="font-mono text-sm font-bold text-magi-text tracking-wider uppercase">
-                {activeConversation?.title ?? "MAGI Console"}
+              <p className="font-mono text-[10px] tracking-widest text-magi-dim/50 uppercase mb-1">
+                {activeId ? "Active Thread" : "MAGI Console"}
+              </p>
+              <h1
+                className="text-magi-text tracking-widest uppercase"
+                style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, fontSize: "1.5rem", letterSpacing: "0.1em" }}
+              >
+                {activeConversation?.title ?? "No Thread Selected"}
               </h1>
-              {!activeId && (
-                <p className="text-magi-dim/50 text-xs mt-0.5 font-mono">
-                  No active thread
-                </p>
-              )}
             </div>
             {activeId && (
               <button
@@ -127,9 +128,9 @@ export default function ConsolePage() {
                   clearThread();
                   reset();
                 }}
-                className="text-[10px] font-mono text-magi-dim/50 hover:text-magi-dim transition-colors"
+                className="font-mono text-[10px] text-magi-dim/40 hover:text-magi-dim transition-colors mt-1 tracking-widest"
               >
-                ✕ detach
+                ✕ DETACH
               </button>
             )}
           </div>
@@ -195,7 +196,7 @@ export default function ConsolePage() {
           )}
 
           {/* ── Prompt composer ─────────────────────────────────────────── */}
-          <div className="mb-5">
+          <div className="mb-8">
             <PromptComposer onSubmit={handleSubmit} loading={loading} />
           </div>
 
