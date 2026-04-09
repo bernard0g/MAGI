@@ -5,7 +5,6 @@ import { useMagiRun } from "@/hooks/useMagiRun";
 import { useConversations } from "@/hooks/useConversations";
 import { useThreadHistory } from "@/hooks/useThreadHistory";
 import PromptComposer from "@/components/console/PromptComposer";
-import ArbitrationPanel from "@/components/console/ArbitrationPanel";
 import StatusBar from "@/components/console/StatusBar";
 import ConversationSidebar from "@/components/console/ConversationSidebar";
 import ThreadRunEntry from "@/components/console/ThreadRunEntry";
@@ -102,7 +101,7 @@ export default function ConsolePage() {
 
       {/* ── Main panel ──────────────────────────────────────────────────── */}
       <div className="flex flex-col flex-1 overflow-hidden">
-        <StatusBar runId={result?.run_id} durationMs={result?.duration_ms} />
+        <StatusBar hasResult={!!result} durationMs={result?.duration_ms} />
 
         <div
           ref={scrollRef}

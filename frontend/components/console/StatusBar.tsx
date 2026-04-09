@@ -5,11 +5,11 @@ import { getModelsStatus } from "@/lib/api";
 import type { ModelsStatus } from "@/types/magi";
 
 interface StatusBarProps {
-  runId?: string;
+  hasResult?: boolean;
   durationMs?: number;
 }
 
-export default function StatusBar({ runId, durationMs }: StatusBarProps) {
+export default function StatusBar({ hasResult, durationMs }: StatusBarProps) {
   const [status, setStatus] = useState<ModelsStatus | null>(null);
 
   useEffect(() => {
@@ -35,7 +35,7 @@ export default function StatusBar({ runId, durationMs }: StatusBarProps) {
       </div>
 
       {/* Last run duration (only when there's a fresh result) */}
-      {runId && durationMs !== undefined && (
+      {hasResult && durationMs !== undefined && (
         <>
           <span className="text-magi-border/60">·</span>
           <span className="text-magi-dim/40">
