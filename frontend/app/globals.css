@@ -33,7 +33,12 @@
 }
 
 /* ── Base reset ──────────────────────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; padding: 0; margin: 0; }
+/* NOTE: Only box-sizing here. Tailwind v4 Preflight (in @layer base)
+   already resets margins/padding on elements that need it.
+   Adding padding:0; margin:0 as UNLAYERED CSS would override ALL
+   Tailwind utilities (px-*, mx-auto, etc.) because unlayered styles
+   beat @layer utilities in the CSS cascade. */
+*, *::before, *::after { box-sizing: border-box; }
 
 html, body {
   max-width: 100vw;
