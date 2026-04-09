@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 
 interface Props {
@@ -9,6 +10,14 @@ interface Props {
 }
 
 export default function DeleteConversationDialog({ title, onConfirm, onCancel }: Props) {
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCancel();
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [onCancel]);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70"
@@ -49,7 +58,7 @@ export default function DeleteConversationDialog({ title, onConfirm, onCancel }:
 
           {/* Actions */}
           <div className="flex items-center justify-end gap-2">
-            <button onClick={onCancel} className="btn-ghost" style={{ padding: "0.375rem 0.875rem", fontSize: "0.8rem" }}>
+            <button onClick={onCancel} autoFocus className="btn-ghost" style={{ padding: "0.375rem 0.875rem", fontSize: "0.8rem" }}>
               Cancel
             </button>
             <button onClick={onConfirm} className="btn-danger">
