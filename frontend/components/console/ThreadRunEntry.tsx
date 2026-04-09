@@ -23,7 +23,7 @@ export default function ThreadRunEntry({ run, index }: Props) {
     : null;
 
   return (
-    <div className="mb-6 last:mb-0">
+    <div className="mb-10 last:mb-0">
       {/* ── User message ─────────────────────────────────────────────────── */}
       <div className="flex items-start gap-3 mb-3">
         {/* Index pip */}
@@ -38,7 +38,7 @@ export default function ThreadRunEntry({ run, index }: Props) {
               <span className="text-[9px] text-magi-dim/40">{ts}</span>
             )}
           </div>
-          <p className="text-sm text-magi-text/90 leading-relaxed whitespace-pre-wrap break-words">
+          <p className="text-[15px] text-magi-text/85 leading-relaxed whitespace-pre-wrap break-words">
             {run.prompt}
           </p>
         </div>
@@ -103,7 +103,7 @@ export default function ThreadRunEntry({ run, index }: Props) {
       )}
 
       {/* Separator */}
-      <div className="mt-6 border-b border-magi-border/20 last:border-0" />
+      <div className="mt-10 border-b border-magi-border/20 last:border-0" />
     </div>
   );
 }

@@ -30,44 +30,46 @@ export default function FinalAnswerCard({ arbiter, durationMs }: Props) {
     <motion.div
       className="relative overflow-hidden"
       style={{
-        background: "#0e1117",
-        border: "1px solid #1e2530",
+        background: "#0C1018",
+        border: "1px solid #1C2535",
         borderRadius: "2px",
-        borderLeft: "2px solid #c1121f",
+        borderLeft: "3px solid #c1121f",
       }}
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: "easeOut" }}
+      transition={{ duration: 0.4, ease: "easeOut" }}
     >
-      <div className="px-5 py-4">
-        {/* Header row */}
-        <div className="flex items-center justify-between mb-3">
+      <div className="px-6 py-5">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-[10px] tracking-widest text-magi-accent uppercase font-bold">
+            <span
+              style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, letterSpacing: "0.15em", fontSize: "0.75rem", color: "#c1121f" }}
+            >
               MAGI
             </span>
-            <span className="text-magi-dim/40 font-mono text-[10px]">·</span>
-            <span className="font-mono text-[10px] text-magi-dim uppercase">
+            <span className="text-magi-dim/30 text-xs">·</span>
+            <span className="font-mono text-[10px] text-magi-dim/60 uppercase tracking-widest">
               {modeLabel}
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-[10px] text-magi-dim">
+            <span className="font-mono text-[10px] text-magi-dim/50">
               via{" "}
               <span style={{ color: winnerColor }} className="font-semibold">
                 {arbiter.winner.toUpperCase()}
               </span>
             </span>
             {durationMs !== undefined && (
-              <span className="font-mono text-[10px] text-magi-dim/50">
+              <span className="font-mono text-[10px] text-magi-dim/30">
                 {durationMs}ms
               </span>
             )}
           </div>
         </div>
 
-        {/* Answer */}
-        <p className="text-magi-text text-sm leading-relaxed whitespace-pre-wrap">
+        {/* Answer — larger text */}
+        <p className="text-magi-text text-base leading-relaxed whitespace-pre-wrap">
           {arbiter.final_answer}
         </p>
       </div>

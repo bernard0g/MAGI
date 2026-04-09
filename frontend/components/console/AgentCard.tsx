@@ -96,7 +96,7 @@ export default function AgentCard({ agent, output, loading }: AgentCardProps) {
 
   return (
     <motion.div
-      className={`panel ${meta.mono} relative overflow-hidden flex flex-col gap-4 p-5 border 
+      className={`panel ${meta.mono} relative overflow-hidden flex flex-col gap-4 p-6 border
         ${output ? meta.borderGlow : "border-magi-border"} transition-all duration-500`}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -116,7 +116,10 @@ export default function AgentCard({ agent, output, loading }: AgentCardProps) {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h3 className={`font-mono text-base font-bold tracking-widest ${meta.colorClass} ${meta.glowClass}`}>
+          <h3
+            style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, fontSize: "1.125rem", letterSpacing: "0.15em" }}
+            className={`${meta.colorClass} ${meta.glowClass}`}
+          >
             {meta.label}
           </h3>
           <p className="text-magi-dim text-xs mt-0.5">{meta.role}</p>
