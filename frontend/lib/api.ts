@@ -104,6 +104,20 @@ export async function updateSettings(
   });
 }
 
+// ── API key management ───────────────────────────────────────────────────
+export async function setApiKey(apiKey: string): Promise<{ api_key_configured: boolean }> {
+  return apiFetch<{ api_key_configured: boolean }>("/api/settings/api-key", {
+    method: "PUT",
+    body: JSON.stringify({ api_key: apiKey }),
+  });
+}
+
+export async function removeApiKey(): Promise<{ api_key_configured: boolean }> {
+  return apiFetch<{ api_key_configured: boolean }>("/api/settings/api-key", {
+    method: "DELETE",
+  });
+}
+
 // ── Models status ─────────────────────────────────────────────────────────
 export async function getModelsStatus(): Promise<ModelsStatus> {
   return apiFetch<ModelsStatus>("/api/models/status");

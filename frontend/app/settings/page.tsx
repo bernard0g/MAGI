@@ -1,9 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import { useSettings } from "@/hooks/useSettings";
+import { setApiKey, removeApiKey } from "@/lib/api";
 
 export default function SettingsPage() {
-  const { settings, loading, saving, saved, error, save } = useSettings();
+  const { settings, loading, saving, saved, error, save, reload } = useSettings();
+
+  // API key management state
+  const [keyInput, setKeyInput] = useState("");
+  const [keyMode, setKeyMode] = useState<"idle" | "entering" | "saving" | "removing">("idle");
+  const [keyError, setKeyError] = useState<string | null>(null);
 
   const handleSave = () => {
     save({
@@ -15,6 +22,38 @@ export default function SettingsPage() {
     });
   };
 
+  const handleSetKey = async () => {
+    const trimmed = keyInput.trim();
+    if (!trimmed) {
+      setKeyError("API key cannot be empty");
+      return;
+    }
+    setKeyMode("saving");
+    setKeyError(null);
+    try {
+      await setApiKey(trimmed);
+      setKeyInput("");
+      setKeyMode("idle");
+      reload(); // refresh settings to pick up api_key_configured=true
+    } catch (e) {
+      setKeyError(e instanceof Error ? e.message : "Failed to save key");
+      setKeyMode("entering");
+    }
+  };
+
+  const handleRemoveKey = async () => {
+    setKeyMode("removing");
+    setKeyError(null);
+    try {
+      await removeApiKey();
+      setKeyMode("idle");
+      reload();
+    } catch (e) {
+      setKeyError(e instanceof Error ? e.message : "Failed to remove key");
+      setKeyMode("idle");
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-[calc(100vh-64px)] flex items-center justify-center">
@@ -24,6 +63,11 @@ export default function SettingsPage() {
       </div>
     );
   }
+
+  // Determine API key UI state
+  const isCloud = settings.ollama_mode === "cloud";
+  const keyConfigured = settings.api_key_configured;
+  const showKeyInput = isCloud && (!keyConfigured || keyMode === "entering");
 
   return (
     <div className="relative min-h-[calc(100vh-64px)]">
@@ -79,6 +123,7 @@ export default function SettingsPage() {
           </div>
 
           <div className="flex flex-col gap-5">
+            {/* Mode toggle buttons */}
             <div className="flex gap-4 flex-wrap">
               {["local", "cloud"].map((mode) => (
                 <button
@@ -103,10 +148,10 @@ export default function SettingsPage() {
               ))}
             </div>
 
-            {/* Host + API key status */}
+            {/* Host display */}
             <div
               style={{ background: "#111111", border: "1px solid #222222", borderRadius: "2px" }}
-              className="p-4 flex flex-col gap-2"
+              className="p-4 flex flex-col gap-3"
             >
               <div className="flex items-center gap-3">
                 <span className="font-mono text-[9px] text-magi-dim/40 tracking-widest w-14 shrink-0">HOST</span>
@@ -114,21 +159,81 @@ export default function SettingsPage() {
                   {settings.effective_ollama_host}
                 </span>
               </div>
-              {settings.ollama_mode === "cloud" && (
-                <div className="flex items-center gap-3">
+
+              {/* API Key status — only visible in cloud mode */}
+              {isCloud && !showKeyInput && keyConfigured && (
+                <div className="flex items-center gap-3 flex-wrap">
                   <span className="font-mono text-[9px] text-magi-dim/40 tracking-widest w-14 shrink-0">KEY</span>
-                  {settings.api_key_configured ? (
-                    <span className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-magi-approve" />
-                      <span className="font-mono text-xs text-magi-approve">Configured (env)</span>
-                    </span>
-                  ) : (
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-magi-approve" />
+                    <span className="font-mono text-xs text-magi-approve">Configured</span>
+                  </span>
+                  <div className="flex gap-2 ml-auto">
+                    <button
+                      onClick={() => { setKeyMode("entering"); setKeyInput(""); setKeyError(null); }}
+                      className="font-mono text-[10px] tracking-widest text-magi-dim/50 hover:text-magi-text transition-colors px-3 py-1.5"
+                      style={{ border: "1px solid #222222", borderRadius: "2px" }}
+                    >
+                      REPLACE
+                    </button>
+                    <button
+                      onClick={handleRemoveKey}
+                      disabled={keyMode === "removing"}
+                      className="font-mono text-[10px] tracking-widest text-magi-cas/70 hover:text-magi-cas transition-colors px-3 py-1.5"
+                      style={{ border: "1px solid rgba(230,57,70,0.3)", borderRadius: "2px" }}
+                    >
+                      {keyMode === "removing" ? "REMOVING…" : "REMOVE"}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* API Key input — entering or not yet configured */}
+              {isCloud && showKeyInput && (
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-[9px] text-magi-dim/40 tracking-widest w-14 shrink-0">KEY</span>
                     <span className="flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-magi-reject" />
                       <span className="font-mono text-xs text-magi-reject">
-                        Missing — set OLLAMA_API_KEY in .env
+                        {keyMode === "entering" ? "Enter new key" : "Not configured"}
                       </span>
                     </span>
+                  </div>
+                  <div className="flex gap-3 items-stretch">
+                    <input
+                      type="password"
+                      value={keyInput}
+                      onChange={(e) => setKeyInput(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Enter") handleSetKey(); }}
+                      className="flex-1 min-w-0 outline-none font-mono text-sm text-magi-text placeholder:text-magi-dim/25"
+                      placeholder="Paste your Ollama API key…"
+                      autoComplete="off"
+                      style={{
+                        background: "#080808",
+                        border: "1px solid #222222",
+                        borderRadius: "2px",
+                        padding: "0.75rem 1rem",
+                      }}
+                    />
+                    <button
+                      onClick={handleSetKey}
+                      disabled={keyMode === "saving"}
+                      className="btn-primary text-xs px-6 tracking-[0.15em] shrink-0"
+                    >
+                      {keyMode === "saving" ? "SAVING…" : "SAVE KEY"}
+                    </button>
+                    {keyMode === "entering" && keyConfigured && (
+                      <button
+                        onClick={() => setKeyMode("idle")}
+                        className="font-mono text-[10px] text-magi-dim/40 hover:text-magi-dim px-3 shrink-0"
+                      >
+                        CANCEL
+                      </button>
+                    )}
+                  </div>
+                  {keyError && (
+                    <p className="font-mono text-xs text-magi-cas">{keyError}</p>
                   )}
                 </div>
               )}

@@ -37,9 +37,11 @@ async def models_status(db: AsyncSession = Depends(get_db)) -> ModelsStatusRespo
     providers: list[ProviderStatus] = []
 
     # Ollama health — check the currently active host (local or cloud)
+    # Resolve API key: DB-stored key takes priority over env
+    db_key = await settings_store.get_secret(db, "ollama_api_key")
     if ollama_mode == "cloud":
         base_url = settings.ollama_cloud_url
-        api_key = settings.ollama_api_key
+        api_key = db_key or settings.ollama_api_key or None
     else:
         base_url = settings.ollama_base_url
         api_key = None

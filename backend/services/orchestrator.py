@@ -41,7 +41,20 @@ async def _get_routing_settings(db: AsyncSession | None = None) -> dict:
     return await settings_store.get_all(db)
 
 
-def _build_provider(routing_mode: str, ollama_mode: str = "local"):
+async def _resolve_api_key(db: AsyncSession | None) -> str | None:
+    """Resolve the effective Ollama API key: DB-stored key takes priority over env."""
+    if db is not None:
+        db_key = await settings_store.get_secret(db, "ollama_api_key")
+        if db_key:
+            return db_key
+    return settings.ollama_api_key or None
+
+
+def _build_provider(
+    routing_mode: str,
+    ollama_mode: str = "local",
+    api_key: str | None = None,
+):
     """Create the appropriate provider adapter based on routing + Ollama mode."""
     if routing_mode == "openclaude" and settings.openclaude_enabled:
         return OpenClaudeAdapter(
@@ -52,11 +65,10 @@ def _build_provider(routing_mode: str, ollama_mode: str = "local"):
     # Ollama — resolve host and auth based on mode
     if ollama_mode == "cloud":
         base_url = settings.ollama_cloud_url
-        api_key = settings.ollama_api_key
         logger.info(f"[provider] Using Ollama cloud: {base_url}")
     else:
         base_url = settings.ollama_base_url
-        api_key = None
+        api_key = None  # never send auth header in local mode
         logger.info(f"[provider] Using Ollama local: {base_url}")
 
     return OllamaAdapter(
@@ -72,8 +84,9 @@ def _build_agents(
     model_mel: str,
     model_bal: str,
     model_cas: str,
+    api_key: str | None = None,
 ):
-    provider = _build_provider(routing_mode, ollama_mode)
+    provider = _build_provider(routing_mode, ollama_mode, api_key)
     return (
         MelchiorAgent(provider=provider, model=model_mel),
         BalthasarAgent(provider=provider, model=model_bal),
@@ -105,6 +118,9 @@ async def run(
     model_bal = db_settings.get("model_balthasar", settings.ollama_model_balthasar)
     model_cas = db_settings.get("model_casper", settings.ollama_model_casper)
 
+    # Resolve API key: DB-stored key → env fallback
+    effective_api_key = await _resolve_api_key(db)
+
     logger.info(
         f"[orchestrator] Starting run {run_id} — routing={effective_routing} "
         f"ollama_mode={effective_ollama_mode} conversation={conversation_id}"
@@ -122,6 +138,7 @@ async def run(
 
     melchior, balthasar, casper = _build_agents(
         effective_routing, effective_ollama_mode, model_mel, model_bal, model_cas,
+        api_key=effective_api_key,
     )
 
     results = await asyncio.gather(
