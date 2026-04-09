@@ -52,7 +52,7 @@ export default function SettingsPage() {
 
         {/* Routing Mode */}
         <div
-          style={{ background: "#0C1018", border: "1px solid #1C2535", borderRadius: "2px" }}
+          style={{ background: "#111111", border: "1px solid #222222", borderRadius: "2px" }}
         >
           <div className="px-6 py-5 border-b border-magi-border/40">
             <h2 className="font-mono text-[10px] tracking-[0.25em] text-magi-dim/70 uppercase">
@@ -85,7 +85,7 @@ export default function SettingsPage() {
 
         {/* Model Overrides */}
         <div
-          style={{ background: "#0C1018", border: "1px solid #1C2535", borderRadius: "2px" }}
+          style={{ background: "#111111", border: "1px solid #222222", borderRadius: "2px" }}
         >
           <div className="px-6 py-5 border-b border-magi-border/40">
             <h2 className="font-mono text-[10px] tracking-[0.25em] text-magi-dim/70 uppercase">
@@ -112,19 +112,19 @@ export default function SettingsPage() {
                   onBlur={(e) => save({ [a.key]: e.target.value })}
                   className="flex-1 outline-none font-mono text-sm text-magi-text placeholder:text-magi-dim/30 transition-colors"
                   style={{
-                    background: "#060810",
-                    border: "1px solid #1C2535",
+                    background: "#080808",
+                    border: "1px solid #222222",
                     borderRadius: "2px",
                     padding: "0.625rem 0.875rem",
                   }}
                   onFocus={(e) => { e.target.style.borderColor = "#c1121f40"; }}
-                  onBlurCapture={(e) => { e.target.style.borderColor = "#1C2535"; }}
+                  onBlurCapture={(e) => { e.target.style.borderColor = "#222222"; }}
                 />
               </div>
             ))}
             <p className="text-magi-dim/40 text-xs font-mono pt-1">
               Any Ollama model, e.g.{" "}
-              <kbd style={{ background: "#060810", border: "1px solid #1C2535", borderRadius: "2px", padding: "1px 6px" }} className="font-mono">
+              <kbd style={{ background: "#080808", border: "1px solid #222222", borderRadius: "2px", padding: "1px 6px" }} className="font-mono">
                 llama3
               </kbd>
               . Fields auto-save on blur.
@@ -154,7 +154,7 @@ export default function SettingsPage() {
         {/* Note */}
         <p className="text-magi-dim/30 text-xs font-mono">
           When the database is unavailable, defaults from{" "}
-          <kbd style={{ background: "#060810", border: "1px solid #1C2535", borderRadius: "2px", padding: "1px 6px" }} className="font-mono">
+          <kbd style={{ background: "#080808", border: "1px solid #222222", borderRadius: "2px", padding: "1px 6px" }} className="font-mono">
             .env
           </kbd>{" "}
           are used.

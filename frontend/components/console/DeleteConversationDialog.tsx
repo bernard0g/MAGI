@@ -26,7 +26,7 @@ export default function DeleteConversationDialog({ title, onConfirm, onCancel }:
     >
       <motion.div
         className="panel relative max-w-sm w-full mx-4 overflow-hidden"
-        style={{ background: "#0e1117", borderColor: "#2d3748" }}
+        style={{ background: "#111111", borderColor: "#333333" }}
         initial={{ opacity: 0, scale: 0.95, y: -8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: -8 }}

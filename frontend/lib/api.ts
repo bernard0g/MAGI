@@ -22,7 +22,13 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
     const body = await res.text().catch(() => res.statusText);
     throw new Error(`API ${res.status}: ${body}`);
   }
-  return res.json() as Promise<T>;
+  // 204 No Content or empty body — caller typed as void, nothing to parse
+  if (res.status === 204 || res.headers.get("content-length") === "0") {
+    return undefined as T;
+  }
+  const text = await res.text();
+  if (!text) return undefined as T;
+  return JSON.parse(text) as T;
 }
 
 // ── Magi Run ──────────────────────────────────────────────────────────────

@@ -30,8 +30,8 @@ export default function PromptComposer({ onSubmit, loading }: PromptComposerProp
     <div
       className="relative overflow-hidden"
       style={{
-        background: "#0C1018",
-        border: "1px solid #1C2535",
+        background: "#111111",
+        border: "1px solid #222222",
         borderRadius: "2px",
         borderTop: "2px solid #c1121f",
       }}

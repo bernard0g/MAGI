@@ -87,7 +87,7 @@ export default function ConsolePage() {
   const hasThread = thread.length > 0;
 
   return (
-    <div className="flex h-[calc(100vh-56px)] overflow-hidden">
+    <div className="flex h-[calc(100vh-64px)] overflow-hidden">
       {/* ── Sidebar ─────────────────────────────────────────────────────── */}
       <ConversationSidebar
         conversations={conversations}
@@ -100,23 +100,24 @@ export default function ConsolePage() {
       />
 
       {/* ── Main panel ──────────────────────────────────────────────────── */}
-      <div className="flex flex-col flex-1 overflow-hidden">
+      <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
         <StatusBar hasResult={!!result} durationMs={result?.duration_ms} />
 
+        {/* ── Thread scroll area ──────────────────────────────────────── */}
         <div
           ref={scrollRef}
-          className="flex-1 overflow-y-auto grid-bg p-6 md:p-8"
+          className="flex-1 overflow-y-auto grid-bg px-8 pt-8 pb-4"
           id="console-scroll"
         >
           {/* ── Thread header ───────────────────────────────────────────── */}
           <div className="mb-8 flex items-start justify-between">
             <div>
-              <p className="font-mono text-[10px] tracking-widest text-magi-dim/50 uppercase mb-1">
+              <p className="font-mono text-[10px] tracking-widest text-magi-dim/40 uppercase mb-1.5">
                 {activeId ? "Active Thread" : "MAGI Console"}
               </p>
               <h1
-                className="text-magi-text tracking-widest uppercase"
-                style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, fontSize: "1.5rem", letterSpacing: "0.1em" }}
+                className="text-magi-text uppercase leading-none"
+                style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, fontSize: "1.75rem", letterSpacing: "0.1em" }}
               >
                 {activeConversation?.title ?? "No Thread Selected"}
               </h1>
@@ -128,7 +129,7 @@ export default function ConsolePage() {
                   clearThread();
                   reset();
                 }}
-                className="font-mono text-[10px] text-magi-dim/40 hover:text-magi-dim transition-colors mt-1 tracking-widest"
+                className="font-mono text-[10px] text-magi-dim/30 hover:text-magi-dim transition-colors mt-1 tracking-widest"
               >
                 ✕ DETACH
               </button>
@@ -152,37 +153,38 @@ export default function ConsolePage() {
             </div>
           )}
 
-          {/* ── In-flight run (while loading — before append) ───────────── */}
+          {/* ── Error state ─────────────────────────────────────────────── */}
           {status === "error" && error && (
             <div className="mb-5 p-4 border border-magi-cas/40 bg-magi-cas/5 rounded-sm font-mono text-sm text-magi-cas">
               ✗ ORCHESTRATION ERROR: {error}
             </div>
           )}
 
+          {/* ── In-flight skeleton ──────────────────────────────────────── */}
           {loading && (
-            <div className="mb-6 ml-8">
+            <div className="mb-6">
               <div
                 className="relative overflow-hidden"
                 style={{
-                  background: "#0e1117",
-                  border: "1px solid #1e2530",
+                  background: "#111111",
+                  border: "1px solid #222222",
                   borderRadius: "2px",
                   borderLeft: "2px solid #c1121f",
                 }}
               >
-                <div className="px-5 py-4">
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="font-mono text-[10px] tracking-widest text-magi-accent/60 uppercase font-bold">
+                <div className="px-6 py-5">
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="font-mono text-[10px] tracking-widest text-magi-accent/70 uppercase font-bold">
                       MAGI
                     </span>
                     <span className="text-magi-dim/30 font-mono text-[10px]">·</span>
                     <span className="font-mono text-[10px] text-magi-dim/40">Processing deliberation...</span>
                   </div>
-                  <div className="space-y-2">
-                    {[85, 70, 55].map((w, i) => (
+                  <div className="space-y-2.5">
+                    {[80, 65, 50].map((w, i) => (
                       <div
                         key={i}
-                        className="h-3 rounded-sm bg-magi-border/60"
+                        className="h-3 rounded-sm bg-magi-border/50"
                         style={{
                           width: `${w}%`,
                           animation: `pulse 1.5s ease-in-out ${i * 0.2}s infinite`,
@@ -195,36 +197,31 @@ export default function ConsolePage() {
             </div>
           )}
 
-          {/* ── Prompt composer ─────────────────────────────────────────── */}
-          <div className="mb-8">
-            <PromptComposer onSubmit={handleSubmit} loading={loading} />
-          </div>
-
           {/* ── Idle / empty state ──────────────────────────────────────── */}
           {status === "idle" && !hasThread && !loadingThread && (
-            <div className="flex flex-col items-center justify-center py-24 text-center">
-              {/* MAGI triple-block motif */}
-              <div className="flex gap-1.5 mb-6">
-                {[0.25, 0.45, 0.65].map((opacity, i) => (
+            <div className="flex flex-col items-center justify-center py-32 text-center">
+              <div className="flex gap-1.5 mb-8">
+                {[0.2, 0.4, 0.6].map((opacity, i) => (
                   <div
                     key={i}
-                    className="w-2 h-8 rounded-sm bg-magi-accent"
+                    className="w-2 h-10 rounded-sm bg-magi-accent"
                     style={{ opacity }}
                   />
                 ))}
               </div>
-              <p className="font-mono text-magi-dim/60 text-[11px] tracking-widest uppercase mb-1">
+              <p className="font-mono text-magi-dim/50 text-[11px] tracking-[0.3em] uppercase mb-2">
                 MAGI · Standby
               </p>
-              <p className="text-magi-dim/30 text-xs mt-1">
-                Press{" "}
-                <kbd className="px-1 py-0.5 bg-magi-surface border border-magi-border text-[10px] font-mono">
-                  Ctrl+Enter
-                </kbd>{" "}
-                to submit
+              <p className="text-magi-dim/25 text-xs font-mono">
+                Enter a query below to begin
               </p>
             </div>
           )}
+        </div>
+
+        {/* ── Prompt composer — pinned footer ─────────────────────────── */}
+        <div className="border-t border-magi-border/60 bg-magi-bg px-8 py-5">
+          <PromptComposer onSubmit={handleSubmit} loading={loading} />
         </div>
       </div>
     </div>

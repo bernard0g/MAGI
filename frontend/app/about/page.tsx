@@ -252,7 +252,7 @@ export default function AboutPage() {
           </h2>
         </div>
         <pre
-          style={{ background: "#0C1018", border: "1px solid #1C2535", borderRadius: "2px" }}
+          style={{ background: "#111111", border: "1px solid #222222", borderRadius: "2px" }}
           className="p-6 text-magi-dim/60 text-xs font-mono leading-relaxed overflow-x-auto whitespace-pre"
         >
           {ARCH_DIAGRAM}
@@ -292,7 +292,7 @@ export default function AboutPage() {
           ].map(([label, val]) => (
             <div
               key={label}
-              style={{ background: "#0C1018", border: "1px solid #1C2535", borderRadius: "2px", padding: "1.25rem 1.5rem" }}
+              style={{ background: "#111111", border: "1px solid #222222", borderRadius: "2px", padding: "1.25rem 1.5rem" }}
             >
               <p className="font-mono text-[10px] text-magi-dim/50 uppercase tracking-widest mb-1.5">{label}</p>
               <p className="text-magi-text/80 text-sm">{val}</p>

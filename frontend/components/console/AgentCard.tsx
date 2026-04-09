@@ -62,7 +62,7 @@ function ConfidenceRing({
   const offset = circumference * (1 - value);
   return (
     <svg width="48" height="48" className="rotate-[-90deg]">
-      <circle cx="24" cy="24" r="18" fill="none" stroke="#1e2530" strokeWidth="3" />
+      <circle cx="24" cy="24" r="18" fill="none" stroke="#222222" strokeWidth="3" />
       <motion.circle
         cx="24"
         cy="24"
