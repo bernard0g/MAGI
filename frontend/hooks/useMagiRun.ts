@@ -10,6 +10,7 @@ export function useMagiRun() {
   const [status, setStatus] = useState<MagiRunStatus>("idle");
   const [result, setResult] = useState<MAGIRunResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pendingPrompt, setPendingPrompt] = useState<string | null>(null);
 
   const run = useCallback(
     async (
@@ -17,6 +18,7 @@ export function useMagiRun() {
       routing_mode = "ollama",
       conversation_id?: string | null
     ) => {
+      setPendingPrompt(prompt);
       setStatus("loading");
       setError(null);
       setResult(null);
@@ -28,9 +30,11 @@ export function useMagiRun() {
         });
         setResult(data);
         setStatus("success");
+        setPendingPrompt(null);
       } catch (e) {
         setError(e instanceof Error ? e.message : String(e));
         setStatus("error");
+        setPendingPrompt(null);
       }
     },
     []
@@ -40,7 +44,8 @@ export function useMagiRun() {
     setStatus("idle");
     setResult(null);
     setError(null);
+    setPendingPrompt(null);
   }, []);
 
-  return { status, result, error, run, reset };
+  return { status, result, error, pendingPrompt, run, reset };
 }

@@ -11,7 +11,7 @@ import ThreadRunEntry from "@/components/console/ThreadRunEntry";
 import type { RunDetail } from "@/types/magi";
 
 export default function ConsolePage() {
-  const { status, result, error, run, reset } = useMagiRun();
+  const { status, result, error, pendingPrompt, run, reset } = useMagiRun();
   const {
     conversations,
     loading: convLoading,
@@ -152,7 +152,7 @@ export default function ConsolePage() {
 
       {/* ── Main panel ──────────────────────────────────────────────────── */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        <StatusBar hasResult={!!result} durationMs={result?.duration_ms} />
+        <StatusBar hasResult={!!result} durationMs={result?.duration_ms} totalTokens={result?.total_tokens} />
 
         {/* ── Thread scroll area ──────────────────────────────────────── */}
         <div
@@ -211,40 +211,71 @@ export default function ConsolePage() {
             </div>
           )}
 
-          {/* ── In-flight skeleton ──────────────────────────────────────── */}
-          {loading && (
-            <div className="mb-6">
-              <div
-                className="relative overflow-hidden"
-                style={{
-                  background: "#111111",
-                  border: "1px solid #222222",
-                  borderRadius: "2px",
-                  borderLeft: "2px solid #c1121f",
-                }}
-              >
-                <div className="px-6 py-5">
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="font-mono text-[10px] tracking-widest text-magi-accent/70 uppercase font-bold">
-                      MAGI
-                    </span>
-                    <span className="text-magi-dim/30 font-mono text-[10px]">·</span>
-                    <span className="font-mono text-[10px] text-magi-dim/40">Processing deliberation...</span>
-                  </div>
-                  <div className="space-y-2.5">
-                    {[80, 65, 50].map((w, i) => (
-                      <div
-                        key={i}
-                        className="h-3 rounded-sm bg-magi-border/50"
-                        style={{
-                          width: `${w}%`,
-                          animation: `pulse 1.5s ease-in-out ${i * 0.2}s infinite`,
-                        }}
-                      />
-                    ))}
+          {/* ── Pending user message + processing skeleton ─────────────── */}
+          {(loading || (status === "error" && pendingPrompt)) && pendingPrompt && (
+            <div className="mb-8">
+              {/* User message bubble — visible immediately on submit */}
+              <div className="flex justify-end mb-5">
+                <div
+                  className="max-w-[75%] min-w-[120px]"
+                  style={{
+                    background: "#191919",
+                    border: "1px solid #2a2a2a",
+                    borderRadius: "2px",
+                  }}
+                >
+                  <div className="px-5 py-4">
+                    <div className="flex items-center justify-between gap-4 mb-2">
+                      <span className="font-mono text-[9px] tracking-widest text-magi-dim/70 uppercase">
+                        You
+                      </span>
+                      <span className="text-[9px] text-magi-dim/35 font-mono">
+                        {new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                    </div>
+                    <p className="text-[15px] text-magi-text/90 leading-relaxed whitespace-pre-wrap break-words">
+                      {pendingPrompt}
+                    </p>
                   </div>
                 </div>
               </div>
+
+              {/* MAGI processing skeleton */}
+              {loading && (
+                <div className="max-w-[90%]">
+                  <div
+                    className="relative overflow-hidden"
+                    style={{
+                      background: "#111111",
+                      border: "1px solid #222222",
+                      borderRadius: "2px",
+                      borderLeft: "2px solid #c1121f",
+                    }}
+                  >
+                    <div className="px-6 py-5">
+                      <div className="flex items-center gap-2 mb-4">
+                        <span className="font-mono text-[10px] tracking-widest text-magi-accent/70 uppercase font-bold">
+                          MAGI
+                        </span>
+                        <span className="text-magi-dim/30 font-mono text-[10px]">·</span>
+                        <span className="font-mono text-[10px] text-magi-dim/40">Processing deliberation...</span>
+                      </div>
+                      <div className="space-y-2.5">
+                        {[80, 65, 50].map((w, i) => (
+                          <div
+                            key={i}
+                            className="h-3 rounded-sm bg-magi-border/50"
+                            style={{
+                              width: `${w}%`,
+                              animation: `pulse 1.5s ease-in-out ${i * 0.2}s infinite`,
+                            }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

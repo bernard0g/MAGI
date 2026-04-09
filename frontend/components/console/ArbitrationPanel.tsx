@@ -108,7 +108,7 @@ export default function ArbitrationPanel({ arbiter, loading, durationMs }: Arbit
             </span>
           </span>
           {durationMs !== undefined && (
-            <span className="font-mono text-[10px] text-magi-dim">{durationMs}ms</span>
+            <span className="font-mono text-[10px] text-magi-dim">{(durationMs / 1000).toFixed(1)}s</span>
           )}
         </div>
       </div>

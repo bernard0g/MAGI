@@ -15,6 +15,7 @@ class AgentOutput(BaseModel):
     # Runtime metadata (not from LLM)
     error: str | None = None
     duration_ms: int = 0
+    token_count: int | None = None  # eval_count from Ollama usage metrics
 
 
 class RunRequest(BaseModel):

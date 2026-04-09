@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from config import settings as app_config
 from database import get_db
+from providers.ollama import OllamaAdapter
 from schemas.settings import SettingsMap, SettingsUpdate
 from persistence import settings as settings_store
 
@@ -68,10 +69,22 @@ async def set_api_key(
     body: SetApiKeyRequest,
     db: AsyncSession = Depends(get_db),
 ) -> ApiKeyStatusResponse:
-    """Store the Ollama API key. The raw key is never returned after saving."""
+    """Validate the API key against the cloud Ollama endpoint, then store it."""
     key = body.api_key.strip()
     if not key:
         raise HTTPException(status_code=400, detail="API key cannot be empty")
+
+    # Verify the key actually works before storing
+    adapter = OllamaAdapter(
+        base_url=app_config.ollama_cloud_url,
+        api_key=key,
+    )
+    if not await adapter.health():
+        raise HTTPException(
+            status_code=422,
+            detail="API key validation failed — could not authenticate with Ollama cloud. Check that the key is correct.",
+        )
+
     await settings_store.set_secret(db, _API_KEY_DB_KEY, key)
     return ApiKeyStatusResponse(api_key_configured=True)
 

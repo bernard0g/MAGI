@@ -19,12 +19,18 @@ const MODE_LABEL: Record<DecisionMode, string> = {
   fast_path: "Fast Path",
 };
 
+function formatTokens(n: number): string {
+  if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
+  return String(n);
+}
+
 interface Props {
   arbiter: ArbiterOutput;
   durationMs?: number;
+  totalTokens?: number | null;
 }
 
-export default function FinalAnswerCard({ arbiter, durationMs }: Props) {
+export default function FinalAnswerCard({ arbiter, durationMs, totalTokens }: Props) {
   const winnerColor = AGENT_COLOR[arbiter.winner] ?? "#c9d1d9";
   const modeLabel = MODE_LABEL[arbiter.decision_mode] ?? arbiter.decision_mode;
 
@@ -64,7 +70,12 @@ export default function FinalAnswerCard({ arbiter, durationMs }: Props) {
             </span>
             {durationMs !== undefined && (
               <span className="font-mono text-[10px] text-magi-dim/30">
-                {durationMs}ms
+                {(durationMs / 1000).toFixed(1)}s
+              </span>
+            )}
+            {totalTokens != null && totalTokens > 0 && (
+              <span className="font-mono text-[10px] text-magi-dim/30">
+                {formatTokens(totalTokens)} tokens
               </span>
             )}
           </div>

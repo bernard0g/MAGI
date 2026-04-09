@@ -246,6 +246,10 @@ async def run(
         f"winner={arbiter_output.winner} duration={duration_ms}ms"
     )
 
+    # Aggregate token counts from all agents
+    token_counts = [a.token_count for a in agents if a.token_count is not None]
+    total_tokens = sum(token_counts) if token_counts else None
+
     return MAGIRunResponse(
         run_id=run_id,
         prompt=prompt,
@@ -253,4 +257,5 @@ async def run(
         arbiter=arbiter_output,
         duration_ms=duration_ms,
         execution_mode=execution_mode,
+        total_tokens=total_tokens,
     )

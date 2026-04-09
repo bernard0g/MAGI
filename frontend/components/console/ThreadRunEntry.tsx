@@ -58,7 +58,11 @@ export default function ThreadRunEntry({ run, index }: Props) {
       {/* ── MAGI response — left-aligned ─────────────────────────────────── */}
       {run.arbiter && (
         <div className="max-w-[90%]">
-          <FinalAnswerCard arbiter={run.arbiter} durationMs={run.duration_ms} />
+          <FinalAnswerCard
+            arbiter={run.arbiter}
+            durationMs={run.duration_ms}
+            totalTokens={run.agents.reduce((sum, a) => sum + (a.token_count ?? 0), 0) || null}
+          />
 
           {/* ── Deliberation toggle ───────────────────────────────────── */}
           <button

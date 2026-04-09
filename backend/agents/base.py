@@ -51,6 +51,8 @@ class BaseAgent(ABC):
                 output.duration_ms = int((time.monotonic() - start) * 1000)
                 if result.usage:
                     logger.debug(f"[{self.agent_name}] usage: {result.usage}")
+                    if "eval_count" in result.usage:
+                        output.token_count = result.usage["eval_count"]
                 return output
             except ProviderUnavailableError as e:
                 raise  # propagate immediately, no retry useful

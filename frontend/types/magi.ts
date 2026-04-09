@@ -15,6 +15,7 @@ export interface AgentOutput {
   suggested_action: SuggestedAction;
   error?: string | null;
   duration_ms: number;
+  token_count?: number | null;
 }
 
 export interface AgentScore {
@@ -46,6 +47,7 @@ export interface MAGIRunResponse {
   arbiter: ArbiterOutput;
   duration_ms: number;
   execution_mode: "fast" | "full";
+  total_tokens?: number | null;
 }
 
 export interface RunSummary {

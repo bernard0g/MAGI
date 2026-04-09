@@ -32,6 +32,7 @@ class MAGIRunResponse(BaseModel):
     arbiter: ArbiterOutput
     duration_ms: int
     execution_mode: Literal["fast", "full"] = "full"
+    total_tokens: int | None = None  # sum of agent eval_counts
 
 
 # Ensure forward references are fully resolved for Pydantic v2
