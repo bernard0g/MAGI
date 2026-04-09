@@ -22,55 +22,27 @@ export default function StatusBar({ runId, durationMs }: StatusBarProps) {
   const healthy = ollama?.status === "healthy";
 
   return (
-    <div className="flex items-center gap-4 px-4 py-2 bg-magi-surface border-b border-magi-border font-mono text-[11px] text-magi-dim overflow-x-auto whitespace-nowrap">
-      {/* System status */}
+    <div className="flex items-center gap-3 px-4 py-1.5 bg-magi-surface border-b border-magi-border font-mono text-[10px] text-magi-dim/60 overflow-x-auto whitespace-nowrap">
+      {/* Health dot */}
       <div className="flex items-center gap-1.5">
-        <span className={`w-1.5 h-1.5 rounded-full ${healthy ? "bg-magi-approve" : "bg-magi-cas"} animate-pulse`} />
-        <span>MAGI SYSTEM {healthy ? "OPERATIONAL" : "DEGRADED"}</span>
-      </div>
-
-      <span className="text-magi-border">│</span>
-
-      {/* Ollama */}
-      <div className="flex items-center gap-1.5">
-        <span className="text-magi-dim">OLLAMA:</span>
-        <span className={healthy ? "text-magi-approve" : "text-magi-cas"}>
-          {ollama?.status?.toUpperCase() ?? "UNKNOWN"}
+        <span
+          className={`w-1.5 h-1.5 rounded-full shrink-0 ${healthy ? "bg-magi-approve" : "bg-magi-cas"}`}
+          style={healthy ? { boxShadow: "0 0 4px #23863680" } : undefined}
+        />
+        <span className={healthy ? "text-magi-dim/50" : "text-magi-cas/80"}>
+          {healthy ? "OPERATIONAL" : "DEGRADED"}
         </span>
       </div>
 
-      {/* Model */}
-      {status?.agent_model_map && (
+      {/* Last run duration (only when there's a fresh result) */}
+      {runId && durationMs !== undefined && (
         <>
-          <span className="text-magi-border">│</span>
-          <span className="text-magi-dim">
-            MODEL: <span className="text-magi-mel">{status.agent_model_map.melchior}</span>
+          <span className="text-magi-border/60">·</span>
+          <span className="text-magi-dim/40">
+            last run {durationMs}ms
           </span>
         </>
       )}
-
-      {/* Routing mode */}
-      {status?.routing_mode && (
-        <>
-          <span className="text-magi-border">│</span>
-          <span className="text-magi-dim">
-            ROUTING: <span className="text-magi-bal">{status.routing_mode.toUpperCase()}</span>
-          </span>
-        </>
-      )}
-
-      {/* Last run info */}
-      {runId && (
-        <>
-          <span className="text-magi-border">│</span>
-          <span>RUN: {runId.slice(0, 8)}...</span>
-          {durationMs !== undefined && <span>({durationMs}ms)</span>}
-        </>
-      )}
-
-      <span className="ml-auto text-magi-border">
-        {new Date().toISOString().slice(0, 19).replace("T", " ")} UTC
-      </span>
     </div>
   );
 }
