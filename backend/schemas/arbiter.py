@@ -19,7 +19,7 @@ class AgentScore(BaseModel):
 
 class ArbiterOutput(BaseModel):
     final_answer: str
-    decision_mode: Literal["majority", "merged", "revise", "reject"]
+    decision_mode: Literal["majority", "merged", "revise", "reject", "fast_path"]
     winner: Literal["melchior", "balthasar", "casper", "merged"]
     explanation: str
     agent_scores: dict[str, AgentScore]
@@ -31,6 +31,7 @@ class MAGIRunResponse(BaseModel):
     agents: list[AgentOutput]
     arbiter: ArbiterOutput
     duration_ms: int
+    execution_mode: Literal["fast", "full"] = "full"
 
 
 # Ensure forward references are fully resolved for Pydantic v2

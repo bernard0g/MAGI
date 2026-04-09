@@ -13,9 +13,16 @@ const AGENT_ORDER: AgentName[] = ["melchior", "balthasar", "casper"];
 export default function AgentGrid({ agents, loading }: AgentGridProps) {
   const byName = Object.fromEntries(agents.map((a) => [a.agent, a]));
 
+  // Show only agents that actually responded (fast path = 1 agent)
+  const visibleAgents = AGENT_ORDER.filter((name) => byName[name]);
+  const cols =
+    visibleAgents.length === 1
+      ? "grid-cols-1 max-w-md"
+      : "grid-cols-1 lg:grid-cols-3";
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      {AGENT_ORDER.map((name) => (
+    <div className={`grid ${cols} gap-4`}>
+      {visibleAgents.map((name) => (
         <AgentCard
           key={name}
           agent={name}

@@ -3,7 +3,7 @@
 // ── Core agent types ──────────────────────────────────────────────────────
 export type AgentName = "melchior" | "balthasar" | "casper";
 export type SuggestedAction = "approve" | "revise" | "reject";
-export type DecisionMode = "majority" | "merged" | "revise" | "reject";
+export type DecisionMode = "majority" | "merged" | "revise" | "reject" | "fast_path";
 export type Winner = AgentName | "merged";
 
 export interface AgentOutput {
@@ -45,6 +45,7 @@ export interface MAGIRunResponse {
   agents: AgentOutput[];
   arbiter: ArbiterOutput;
   duration_ms: number;
+  execution_mode: "fast" | "full";
 }
 
 export interface RunSummary {
@@ -65,6 +66,7 @@ export interface RunDetail {
   agents: AgentOutput[];
   arbiter: ArbiterOutput;
   duration_ms: number;
+  execution_mode?: "fast" | "full";
   created_at: string;
 }
 

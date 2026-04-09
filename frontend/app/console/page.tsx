@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMagiRun } from "@/hooks/useMagiRun";
 import { useConversations } from "@/hooks/useConversations";
 import { useThreadHistory } from "@/hooks/useThreadHistory";
@@ -29,13 +29,64 @@ export default function ConsolePage() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const loading = status === "loading";
 
-  // Auto-scroll to bottom when thread grows or new result arrives
-  useEffect(() => {
-    scrollRef.current?.scrollTo({
-      top: scrollRef.current.scrollHeight,
-      behavior: "smooth",
+  // Track whether user is near the bottom of the scroll container
+  const isNearBottom = useRef(true);
+  // Track previous thread length to distinguish initial load vs new message
+  const prevThreadLen = useRef(0);
+  // Show "scroll to bottom" button when user scrolls up
+  const [showScrollBtn, setShowScrollBtn] = useState(false);
+
+  const NEAR_BOTTOM_THRESHOLD = 150; // px
+
+  const scrollToBottom = useCallback((instant = false) => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: instant ? "instant" : "smooth",
     });
-  }, [thread.length, status]);
+  }, []);
+
+  // Update near-bottom flag on scroll
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      const nearBottom =
+        el.scrollTop + el.clientHeight >= el.scrollHeight - NEAR_BOTTOM_THRESHOLD;
+      isNearBottom.current = nearBottom;
+      setShowScrollBtn(!nearBottom);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => el.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Scroll management when thread changes
+  useEffect(() => {
+    const prev = prevThreadLen.current;
+    prevThreadLen.current = thread.length;
+
+    if (thread.length === 0) return;
+
+    if (prev === 0) {
+      // Initial load / conversation switch → instant jump to bottom
+      requestAnimationFrame(() => scrollToBottom(true));
+    } else if (thread.length > prev) {
+      // New message appended → smooth scroll only if near bottom
+      if (isNearBottom.current) {
+        requestAnimationFrame(() => scrollToBottom(false));
+      } else {
+        setShowScrollBtn(true);
+      }
+    }
+  }, [thread.length, scrollToBottom]);
+
+  // When loading skeleton appears and user is near bottom, keep scrolled down
+  useEffect(() => {
+    if (loading && isNearBottom.current) {
+      requestAnimationFrame(() => scrollToBottom(false));
+    }
+  }, [loading, scrollToBottom]);
 
   // When the current run completes, append it to the thread so the history
   // is immediately visible without requiring a full refetch
@@ -216,6 +267,17 @@ export default function ConsolePage() {
                 Enter a query below to begin
               </p>
             </div>
+          )}
+
+          {/* ── Scroll-to-bottom button ──────────────────────────────── */}
+          {showScrollBtn && hasThread && (
+            <button
+              onClick={() => scrollToBottom(false)}
+              className="fixed bottom-24 right-10 z-30 w-9 h-9 flex items-center justify-center rounded-full border border-magi-border-bright bg-magi-surface-2 text-magi-dim/70 hover:text-magi-text hover:border-magi-accent/50 transition-all shadow-lg"
+              title="Scroll to bottom"
+            >
+              <span className="text-sm leading-none">↓</span>
+            </button>
           )}
         </div>
 

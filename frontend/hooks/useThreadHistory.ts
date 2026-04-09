@@ -26,7 +26,9 @@ export function useThreadHistory(
 
   const load = useCallback(async (id: string) => {
     setLoadingThread(true);
-    setThread([]);
+    // Clear previous thread only on conversation switch — avoids
+    // flashing empty state when reloading the same conversation.
+    setThread((prev) => (prev.length > 0 ? [] : prev));
     try {
       // Step 1: Get the ordered run summaries for this conversation
       const summaries = await listConversationRuns(id, 50);
@@ -42,7 +44,13 @@ export function useThreadHistory(
         summaries.map((s) => getRunDetail(s.id).catch(() => null))
       );
 
-      setThread(details.filter((d): d is RunDetail => d !== null));
+      const valid = details.filter((d): d is RunDetail => d !== null);
+      // Guarantee oldest-first regardless of API order
+      valid.sort(
+        (a, b) =>
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      );
+      setThread(valid);
     } catch {
       setThread([]);
     } finally {

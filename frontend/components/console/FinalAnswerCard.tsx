@@ -12,10 +12,11 @@ const AGENT_COLOR: Record<Winner, string> = {
 };
 
 const MODE_LABEL: Record<DecisionMode, string> = {
-  majority: "Majority Vote",
-  merged:   "Merged Output",
-  revise:   "Revised Output",
-  reject:   "Blocked",
+  majority:  "Majority Vote",
+  merged:    "Merged Output",
+  revise:    "Revised Output",
+  reject:    "Blocked",
+  fast_path: "Fast Path",
 };
 
 interface Props {

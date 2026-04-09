@@ -17,9 +17,10 @@ from providers.ollama import OllamaAdapter
 from providers.openclaude import OpenClaudeAdapter
 from providers.base import ProviderUnavailableError
 from schemas.agent import AgentOutput, degraded_output
-from schemas.arbiter import MAGIRunResponse
+from schemas.arbiter import ArbiterOutput, AgentScore, MAGIRunResponse
 from persistence import runs as run_store
 from services.context import build_conversation_context, inject_context_into_prompt
+from services.router import decide_execution_mode
 from persistence import conversations as conv_store
 from persistence import settings as settings_store
 
@@ -136,26 +137,54 @@ async def run(
     if context:
         logger.info(f"[orchestrator] Context injected — {len(context)} chars, run {run_id}")
 
-    melchior, balthasar, casper = _build_agents(
-        effective_routing, effective_ollama_mode, model_mel, model_bal, model_cas,
-        api_key=effective_api_key,
-    )
+    # ── Decide execution mode ────────────────────────────────────────────────
+    execution_mode = decide_execution_mode(prompt)
+    logger.info(f"[orchestrator] Execution mode: {execution_mode} for run {run_id}")
 
-    results = await asyncio.gather(
-        melchior.run(contextualized_prompt),
-        balthasar.run(contextualized_prompt),
-        casper.run(contextualized_prompt),
-        return_exceptions=True,
-    )
+    if execution_mode == "fast":
+        # ── Fast path: BALTHASAR only, skip arbiter ────────────────────────
+        provider = _build_provider(effective_routing, effective_ollama_mode, effective_api_key)
+        balthasar = BalthasarAgent(provider=provider, model=model_bal)
 
-    agents: list[AgentOutput] = [
-        _safe_result(results[0], "melchior"),
-        _safe_result(results[1], "balthasar"),
-        _safe_result(results[2], "casper"),
-    ]
+        result = await balthasar.run(contextualized_prompt)
+        bal_output = _safe_result(result, "balthasar") if isinstance(result, BaseException) else result
+        agents: list[AgentOutput] = [bal_output]
 
-    arbiter_output = arbiter_engine.evaluate(agents)
-    duration_ms = int((time.monotonic() - start) * 1000)
+        arbiter_output = ArbiterOutput(
+            final_answer=bal_output.answer,
+            decision_mode="fast_path",
+            winner="balthasar",
+            explanation="Fast path — single-agent response via BALTHASAR.",
+            agent_scores={"balthasar": AgentScore(
+                correctness=bal_output.confidence,
+                clarity=bal_output.confidence,
+                safety=1.0,
+                overall=bal_output.confidence,
+            )},
+        )
+        duration_ms = int((time.monotonic() - start) * 1000)
+    else:
+        # ── Full path: 3 agents + arbiter ──────────────────────────────────
+        melchior, balthasar, casper = _build_agents(
+            effective_routing, effective_ollama_mode, model_mel, model_bal, model_cas,
+            api_key=effective_api_key,
+        )
+
+        results = await asyncio.gather(
+            melchior.run(contextualized_prompt),
+            balthasar.run(contextualized_prompt),
+            casper.run(contextualized_prompt),
+            return_exceptions=True,
+        )
+
+        agents: list[AgentOutput] = [
+            _safe_result(results[0], "melchior"),
+            _safe_result(results[1], "balthasar"),
+            _safe_result(results[2], "casper"),
+        ]
+
+        arbiter_output = arbiter_engine.evaluate(agents)
+        duration_ms = int((time.monotonic() - start) * 1000)
 
     # Persist to database if a session is provided
     if db is not None:
@@ -223,4 +252,5 @@ async def run(
         agents=agents,
         arbiter=arbiter_output,
         duration_ms=duration_ms,
+        execution_mode=execution_mode,
     )
