@@ -21,6 +21,8 @@
   --color-magi-revise:     #d4993a;
   --color-magi-reject:     #da3633;
   --color-magi-merged:     #6e40c9;
+  --color-magi-accent:     #c1121f;
+  --color-magi-accent-dim: #8b0000;
 
   --font-mono: "JetBrains Mono", "Fira Code", monospace;
   --font-sans: "Inter", system-ui, sans-serif;
@@ -95,6 +97,11 @@ html, body {
   border-color: #e63946 !important;
   box-shadow: 0 0 12px #e6394630, inset 0 0 12px #e6394608;
 }
+.glow-accent { text-shadow: 0 0 10px #c1121f80; }
+.border-glow-accent {
+  border-color: #c1121f !important;
+  box-shadow: 0 0 12px #c1121f30, inset 0 0 12px #c1121f08;
+}
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; }
@@ -103,7 +110,7 @@ html, body {
 ::-webkit-scrollbar-thumb:hover { background: #2d3748; }
 
 /* Selection */
-::selection { background: rgba(0,180,216,0.25); color: #fff; }
+::selection { background: rgba(193,18,31,0.3); color: #fff; }
 
 /* Buttons — plain CSS, no @apply */
 .btn {
@@ -132,17 +139,17 @@ html, body {
   font-family: "JetBrains Mono", monospace;
   font-size: 0.875rem;
   font-weight: 500;
-  border: 1px solid #00b4d8;
-  background-color: #00b4d8;
-  color: #0a0d0f;
+  border: 1px solid #c1121f;
+  background-color: #c1121f;
+  color: #f5f5f5;
   transition: all 0.2s;
   cursor: pointer;
   user-select: none;
   line-height: 1.25;
 }
 .btn-primary:hover {
-  box-shadow: 0 0 20px rgba(0,180,216,0.4);
-  filter: brightness(1.1);
+  box-shadow: 0 0 20px rgba(193,18,31,0.4);
+  filter: brightness(1.15);
 }
 .btn-primary:active { transform: scale(0.97); }
 .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -170,6 +177,30 @@ html, body {
 }
 .btn-ghost:active { transform: scale(0.97); }
 .btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 2px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  border: 1px solid #c1121f;
+  background-color: rgba(193,18,31,0.12);
+  color: #e63946;
+  transition: all 0.2s;
+  cursor: pointer;
+  user-select: none;
+  line-height: 1.25;
+}
+.btn-danger:hover {
+  background-color: rgba(193,18,31,0.22);
+  border-color: #e63946;
+  box-shadow: 0 0 12px rgba(193,18,31,0.25);
+}
+.btn-danger:active { transform: scale(0.97); }
 
 /* Panel */
 .panel {
