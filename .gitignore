@@ -30,3 +30,10 @@ Thumbs.db
 
 # Logs
 *.log
+
+#CLAUDE
+
+.claude
+docs/superpowers/*
+docs/*
+docs/
