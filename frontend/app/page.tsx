@@ -7,42 +7,6 @@ export const metadata: Metadata = {
     "A multi-agent AI orchestration system. Three specialized agents. One arbiter. One final verdict.",
 };
 
-const AGENTS = [
-  {
-    id: "melchior",
-    name: "MELCHIOR",
-    role: "Analytical · Logical · Precise",
-    desc: "Maximizes factual correctness and structured reasoning. The scientific mind of MAGI — rigorous, exact, uncompromising.",
-    color: "#00b4d8",
-    border: "rgba(0,180,216,0.25)",
-    bg: "rgba(0,180,216,0.04)",
-    initial: "M",
-    tag: "01",
-  },
-  {
-    id: "balthasar",
-    name: "BALTHASAR",
-    role: "Expressive · Human-centered · Clear",
-    desc: "Optimizes communication quality and practical usefulness. The empathic voice of MAGI — clear, engaging, accessible.",
-    color: "#f4a261",
-    border: "rgba(244,162,97,0.25)",
-    bg: "rgba(244,162,97,0.04)",
-    initial: "B",
-    tag: "02",
-  },
-  {
-    id: "casper",
-    name: "CASPER",
-    role: "Critical · Adversarial · Safety-focused",
-    desc: "Detects errors, hallucinations, and unsafe outputs. The auditor of MAGI — skeptical, incisive, relentless.",
-    color: "#e63946",
-    border: "rgba(230,57,70,0.25)",
-    bg: "rgba(230,57,70,0.04)",
-    initial: "C",
-    tag: "03",
-  },
-];
-
 const STEPS = [
   { num: "01", label: "INPUT", desc: "Submit your query to the MAGI system." },
   { num: "02", label: "DELIBERATE", desc: "Three agents process in parallel, independently." },
@@ -141,77 +105,123 @@ export default function HomePage() {
         />
       </section>
 
-      {/* ── AGENTS — 3-column grid ────────────────────────────────────── */}
-      <section className="py-28 px-8 max-w-6xl mx-auto">
-        <div className="mb-16">
-          <p className="font-mono text-[10px] tracking-[0.3em] text-magi-dim/50 uppercase mb-4">
-            The Three Intelligences
-          </p>
-          <h2
-            style={{
-              fontFamily: "Oswald, sans-serif",
-              fontWeight: 600,
-              fontSize: "clamp(2rem, 5vw, 3.5rem)",
-              letterSpacing: "0.08em",
-              lineHeight: 1,
-            }}
-            className="text-magi-text"
-          >
-            MAGI AGENTS
-          </h2>
+      {/* ── AGENTS — MAGI triangle arrangement ─────────────────────────── */}
+      <section className="py-28 max-w-7xl mx-auto px-8">
+
+        {/* Section header — centered with flanking lines */}
+        <div className="flex items-center gap-8 mb-20">
+          <div className="flex-1 h-px" style={{ background: "linear-gradient(to right, transparent, rgba(255,255,255,0.06))" }} />
+          <div className="text-center shrink-0">
+            <p className="font-mono text-[10px] tracking-[0.35em] text-magi-dim/40 uppercase mb-3">
+              The Three Intelligences
+            </p>
+            <h2
+              style={{
+                fontFamily: "Oswald, sans-serif",
+                fontWeight: 600,
+                fontSize: "clamp(1.5rem, 3vw, 2.5rem)",
+                letterSpacing: "0.12em",
+                lineHeight: 1,
+              }}
+              className="text-magi-text"
+            >
+              MAGI AGENTS
+            </h2>
+          </div>
+          <div className="flex-1 h-px" style={{ background: "linear-gradient(to left, transparent, rgba(255,255,255,0.06))" }} />
         </div>
 
-        {/* 3-column vertical cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {AGENTS.map((a) => (
+        {/* BALTHASAR — apex, centered, same width as one bottom column */}
+        <div className="flex justify-center mb-5">
+          <div className="w-full" style={{ maxWidth: "calc(50% - 10px)" }}>
             <div
-              key={a.id}
               style={{
-                background: a.bg,
-                border: `1px solid ${a.border}`,
-                borderTop: `3px solid ${a.color}`,
+                background: "rgba(244,162,97,0.04)",
+                border: "1px solid rgba(244,162,97,0.2)",
+                borderTop: "2px solid #f4a261",
                 borderRadius: "2px",
-                padding: "2.25rem 2rem",
               }}
             >
-              {/* Tag + initial */}
-              <div className="flex items-end justify-between mb-6">
-                <div
-                  style={{
-                    fontFamily: "Oswald, sans-serif",
-                    fontWeight: 700,
-                    fontSize: "4.5rem",
-                    lineHeight: 1,
-                    color: a.color,
-                    opacity: 0.15,
-                  }}
-                >
-                  {a.initial}
-                </div>
-                <span className="font-mono text-[9px] tracking-widest" style={{ color: a.color, opacity: 0.5 }}>
-                  {a.tag}
-                </span>
+              <div className="flex items-start justify-between px-7 pt-6">
+                <span className="font-mono text-[9px] tracking-[0.3em] uppercase" style={{ color: "#f4a261", opacity: 0.5 }}>02</span>
+                <span className="w-1.5 h-1.5 rounded-full mt-1 shrink-0" style={{ background: "#f4a261", opacity: 0.3 }} />
               </div>
-
-              {/* Name + role */}
-              <h3
-                style={{
-                  fontFamily: "Oswald, sans-serif",
-                  fontWeight: 600,
-                  fontSize: "1.375rem",
-                  letterSpacing: "0.12em",
-                  color: a.color,
-                }}
-                className="mb-1"
-              >
-                {a.name}
-              </h3>
-              <p className="font-mono text-[10px] text-magi-dim/60 mb-4 leading-relaxed">{a.role}</p>
-
-              {/* Desc */}
-              <p className="text-magi-text/55 text-sm leading-relaxed">{a.desc}</p>
+              <div className="px-7 pt-1 pb-2">
+                <span style={{ fontFamily: "Oswald, sans-serif", fontWeight: 700, fontSize: "5rem", lineHeight: 1, color: "#f4a261", opacity: 0.1 }}>B</span>
+              </div>
+              <div className="px-7 pb-2">
+                <h3 style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, fontSize: "1.625rem", letterSpacing: "0.12em", color: "#f4a261" }}>BALTHASAR</h3>
+              </div>
+              <div className="px-7 pb-4">
+                <p className="font-mono text-[10px] tracking-wider text-magi-dim/50">Expressive · Human-centered · Clear</p>
+              </div>
+              <div className="mx-7 h-px bg-magi-border/30 mb-4" />
+              <div className="px-7 pb-7">
+                <p className="text-magi-text/50 text-sm leading-relaxed">Optimizes communication quality and practical usefulness. The empathic voice of MAGI — clear, engaging, accessible.</p>
+              </div>
             </div>
-          ))}
+          </div>
+        </div>
+
+        {/* CASPER (left) + MELCHIOR (right) — base row */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+          {/* CASPER */}
+          <div
+            style={{
+              background: "rgba(230,57,70,0.04)",
+              border: "1px solid rgba(230,57,70,0.2)",
+              borderTop: "2px solid #e63946",
+              borderRadius: "2px",
+            }}
+          >
+            <div className="flex items-start justify-between px-7 pt-6">
+              <span className="font-mono text-[9px] tracking-[0.3em] uppercase" style={{ color: "#e63946", opacity: 0.5 }}>03</span>
+              <span className="w-1.5 h-1.5 rounded-full mt-1 shrink-0" style={{ background: "#e63946", opacity: 0.3 }} />
+            </div>
+            <div className="px-7 pt-1 pb-2">
+              <span style={{ fontFamily: "Oswald, sans-serif", fontWeight: 700, fontSize: "5rem", lineHeight: 1, color: "#e63946", opacity: 0.1 }}>C</span>
+            </div>
+            <div className="px-7 pb-2">
+              <h3 style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, fontSize: "1.625rem", letterSpacing: "0.12em", color: "#e63946" }}>CASPER</h3>
+            </div>
+            <div className="px-7 pb-4">
+              <p className="font-mono text-[10px] tracking-wider text-magi-dim/50">Critical · Adversarial · Safety-focused</p>
+            </div>
+            <div className="mx-7 h-px bg-magi-border/30 mb-4" />
+            <div className="px-7 pb-7">
+              <p className="text-magi-text/50 text-sm leading-relaxed">Detects errors, hallucinations, and unsafe outputs. The auditor of MAGI — skeptical, incisive, relentless.</p>
+            </div>
+          </div>
+
+          {/* MELCHIOR */}
+          <div
+            style={{
+              background: "rgba(0,180,216,0.04)",
+              border: "1px solid rgba(0,180,216,0.2)",
+              borderTop: "2px solid #00b4d8",
+              borderRadius: "2px",
+            }}
+          >
+            <div className="flex items-start justify-between px-7 pt-6">
+              <span className="font-mono text-[9px] tracking-[0.3em] uppercase" style={{ color: "#00b4d8", opacity: 0.5 }}>01</span>
+              <span className="w-1.5 h-1.5 rounded-full mt-1 shrink-0" style={{ background: "#00b4d8", opacity: 0.3 }} />
+            </div>
+            <div className="px-7 pt-1 pb-2">
+              <span style={{ fontFamily: "Oswald, sans-serif", fontWeight: 700, fontSize: "5rem", lineHeight: 1, color: "#00b4d8", opacity: 0.1 }}>M</span>
+            </div>
+            <div className="px-7 pb-2">
+              <h3 style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, fontSize: "1.625rem", letterSpacing: "0.12em", color: "#00b4d8" }}>MELCHIOR</h3>
+            </div>
+            <div className="px-7 pb-4">
+              <p className="font-mono text-[10px] tracking-wider text-magi-dim/50">Analytical · Logical · Precise</p>
+            </div>
+            <div className="mx-7 h-px bg-magi-border/30 mb-4" />
+            <div className="px-7 pb-7">
+              <p className="text-magi-text/50 text-sm leading-relaxed">Maximizes factual correctness and structured reasoning. The scientific mind of MAGI — rigorous, exact, uncompromising.</p>
+            </div>
+          </div>
+
         </div>
       </section>
 
