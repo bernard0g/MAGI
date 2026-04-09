@@ -6,9 +6,12 @@ import type { SettingsMap } from "@/types/magi";
 
 const DEFAULTS: SettingsMap = {
   routing_mode: "ollama",
+  ollama_mode: "local",
   model_melchior: "minimax-m2.7:cloud",
   model_balthasar: "minimax-m2.7:cloud",
   model_casper: "minimax-m2.7:cloud",
+  api_key_configured: false,
+  effective_ollama_host: "http://localhost:11434",
 };
 
 export function useSettings() {

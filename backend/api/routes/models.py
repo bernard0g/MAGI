@@ -23,6 +23,7 @@ class ProviderStatus(BaseModel):
 class ModelsStatusResponse(BaseModel):
     providers: list[ProviderStatus]
     routing_mode: str
+    ollama_mode: str
     agent_model_map: dict[str, str]
 
 
@@ -31,16 +32,24 @@ async def models_status(db: AsyncSession = Depends(get_db)) -> ModelsStatusRespo
     # Load live routing settings from DB (falls back to env defaults)
     db_settings = await settings_store.get_all(db)
     routing_mode = db_settings.get("routing_mode", settings.routing_mode)
+    ollama_mode = db_settings.get("ollama_mode", settings.ollama_mode)
 
     providers: list[ProviderStatus] = []
 
-    # Ollama health
-    ollama = OllamaAdapter(base_url=settings.ollama_base_url)
+    # Ollama health — check the currently active host (local or cloud)
+    if ollama_mode == "cloud":
+        base_url = settings.ollama_cloud_url
+        api_key = settings.ollama_api_key
+    else:
+        base_url = settings.ollama_base_url
+        api_key = None
+
+    ollama = OllamaAdapter(base_url=base_url, api_key=api_key)
     ollama_healthy = await ollama.health()
     ollama_models = await ollama.list_models() if ollama_healthy else []
     providers.append(
         ProviderStatus(
-            name="ollama",
+            name=f"ollama-{ollama_mode}",
             status="healthy" if ollama_healthy else "unreachable",
             models=ollama_models,
         )
@@ -61,6 +70,7 @@ async def models_status(db: AsyncSession = Depends(get_db)) -> ModelsStatusRespo
     return ModelsStatusResponse(
         providers=providers,
         routing_mode=routing_mode,
+        ollama_mode=ollama_mode,
         agent_model_map={
             "melchior": db_settings.get("model_melchior", settings.ollama_model_melchior),
             "balthasar": db_settings.get("model_balthasar", settings.ollama_model_balthasar),

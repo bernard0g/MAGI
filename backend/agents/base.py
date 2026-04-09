@@ -8,7 +8,7 @@ from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Literal
 
 from schemas.agent import AgentOutput, degraded_output
-from providers.base import BaseProvider, ProviderUnavailableError
+from providers.base import BaseProvider, ChatResult, ProviderUnavailableError
 
 if TYPE_CHECKING:
     pass
@@ -42,13 +42,15 @@ class BaseAgent(ABC):
         last_error = ""
         for attempt in range(2):  # 1 retry
             try:
-                raw = await self.provider.chat(
+                result: ChatResult = await self.provider.chat(
                     system=self._build_system(),
                     user=prompt,
                     model=self.model,
                 )
-                output = self._parse(raw)
+                output = self._parse(result.content)
                 output.duration_ms = int((time.monotonic() - start) * 1000)
+                if result.usage:
+                    logger.debug(f"[{self.agent_name}] usage: {result.usage}")
                 return output
             except ProviderUnavailableError as e:
                 raise  # propagate immediately, no retry useful

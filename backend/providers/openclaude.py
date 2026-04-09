@@ -5,7 +5,7 @@ import logging
 
 import httpx
 
-from .base import BaseProvider, ProviderUnavailableError
+from .base import BaseProvider, ChatResult, ProviderUnavailableError
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +17,7 @@ class OpenClaudeAdapter(BaseProvider):
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
 
-    async def chat(self, system: str, user: str, model: str) -> str:
+    async def chat(self, system: str, user: str, model: str) -> ChatResult:
         payload = {
             "model": model,
             "messages": [
@@ -36,7 +36,15 @@ class OpenClaudeAdapter(BaseProvider):
                 )
                 response.raise_for_status()
                 data = response.json()
-                return data["choices"][0]["message"]["content"]
+
+                # Extract OpenAI-style usage if present
+                raw_usage = data.get("usage", {})
+                usage = {k: v for k, v in raw_usage.items() if v is not None}
+
+                return ChatResult(
+                    content=data["choices"][0]["message"]["content"],
+                    usage=usage,
+                )
         except httpx.ConnectError as e:
             raise ProviderUnavailableError(f"OpenClaude unreachable at {self.base_url}: {e}") from e
         except httpx.TimeoutException:

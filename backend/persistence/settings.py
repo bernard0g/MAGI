@@ -13,6 +13,7 @@ from models.setting import Setting
 
 _DEFAULTS: dict[str, Any] = {
     "routing_mode": "ollama",
+    "ollama_mode": "local",
     "model_melchior": "minimax-m2.7:cloud",
     "model_balthasar": "minimax-m2.7:cloud",
     "model_casper": "minimax-m2.7:cloud",

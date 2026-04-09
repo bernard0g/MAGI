@@ -85,9 +85,13 @@ export interface ConversationListResponse {
 // ── Settings types ────────────────────────────────────────────────────────
 export interface SettingsMap {
   routing_mode: string;
+  ollama_mode: string;
   model_melchior: string;
   model_balthasar: string;
   model_casper: string;
+  // Read-only computed fields from backend
+  api_key_configured: boolean;
+  effective_ollama_host: string;
 }
 
 // ── Provider / status types ───────────────────────────────────────────────

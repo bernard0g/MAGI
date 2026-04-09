@@ -33,6 +33,7 @@ async def _get_routing_settings(db: AsyncSession | None = None) -> dict:
     if db is None:
         return {
             "routing_mode": settings.routing_mode,
+            "ollama_mode": settings.ollama_mode,
             "model_melchior": settings.ollama_model_melchior,
             "model_balthasar": settings.ollama_model_balthasar,
             "model_casper": settings.ollama_model_casper,
@@ -40,14 +41,39 @@ async def _get_routing_settings(db: AsyncSession | None = None) -> dict:
     return await settings_store.get_all(db)
 
 
-def _build_provider(routing_mode: str):
+def _build_provider(routing_mode: str, ollama_mode: str = "local"):
+    """Create the appropriate provider adapter based on routing + Ollama mode."""
     if routing_mode == "openclaude" and settings.openclaude_enabled:
-        return OpenClaudeAdapter(base_url=settings.openclaude_base_url, timeout=settings.ollama_timeout)
-    return OllamaAdapter(base_url=settings.ollama_base_url, timeout=settings.ollama_timeout)
+        return OpenClaudeAdapter(
+            base_url=settings.openclaude_base_url,
+            timeout=settings.ollama_timeout,
+        )
+
+    # Ollama — resolve host and auth based on mode
+    if ollama_mode == "cloud":
+        base_url = settings.ollama_cloud_url
+        api_key = settings.ollama_api_key
+        logger.info(f"[provider] Using Ollama cloud: {base_url}")
+    else:
+        base_url = settings.ollama_base_url
+        api_key = None
+        logger.info(f"[provider] Using Ollama local: {base_url}")
+
+    return OllamaAdapter(
+        base_url=base_url,
+        timeout=settings.ollama_timeout,
+        api_key=api_key,
+    )
 
 
-def _build_agents(routing_mode: str, model_mel: str, model_bal: str, model_cas: str):
-    provider = _build_provider(routing_mode)
+def _build_agents(
+    routing_mode: str,
+    ollama_mode: str,
+    model_mel: str,
+    model_bal: str,
+    model_cas: str,
+):
+    provider = _build_provider(routing_mode, ollama_mode)
     return (
         MelchiorAgent(provider=provider, model=model_mel),
         BalthasarAgent(provider=provider, model=model_bal),
@@ -74,15 +100,17 @@ async def run(
     # Load settings from DB (preferred) or fall back to env config
     db_settings = await _get_routing_settings(db)
     effective_routing = routing_mode or db_settings.get("routing_mode", "ollama")
+    effective_ollama_mode = db_settings.get("ollama_mode", settings.ollama_mode)
     model_mel = db_settings.get("model_melchior", settings.ollama_model_melchior)
     model_bal = db_settings.get("model_balthasar", settings.ollama_model_balthasar)
     model_cas = db_settings.get("model_casper", settings.ollama_model_casper)
 
-    logger.info(f"[orchestrator] Starting run {run_id} — routing={effective_routing} conversation={conversation_id}")
+    logger.info(
+        f"[orchestrator] Starting run {run_id} — routing={effective_routing} "
+        f"ollama_mode={effective_ollama_mode} conversation={conversation_id}"
+    )
 
     # ── M3-S1: Build conversation context ──────────────────────────────────
-    # Fetch the last 4 prior turns (prompt + final_answer) for this conversation.
-    # Raw prompt is preserved in the run record; agents receive the contextualized prompt.
     context = await build_conversation_context(
         conversation_id=conversation_id,
         db=db,
@@ -92,7 +120,9 @@ async def run(
     if context:
         logger.info(f"[orchestrator] Context injected — {len(context)} chars, run {run_id}")
 
-    melchior, balthasar, casper = _build_agents(effective_routing, model_mel, model_bal, model_cas)
+    melchior, balthasar, casper = _build_agents(
+        effective_routing, effective_ollama_mode, model_mel, model_bal, model_cas,
+    )
 
     results = await asyncio.gather(
         melchior.run(contextualized_prompt),
@@ -124,12 +154,8 @@ async def run(
                 conversation_id=conversation_id,
             )
             if conversation_id:
-                # Increment run count first so auto-title sees the updated count
                 await conv_store.increment_run_count(db, conversation_id)
 
-                # ── M3-S2: Auto-title after the first run ────────────────
-                # Only triggers when conversation still has the default title.
-                # Safe: returns None silently if already user-renamed.
                 new_title = await conv_store.auto_title_if_default(
                     db, conversation_id, prompt
                 )
@@ -139,20 +165,17 @@ async def run(
                     )
 
                 # ── M3-S3: Rebuild summary when thread exceeds window ────
-                # Only compute when there are older runs that need compression.
                 try:
                     conv = await conv_store.get_by_id(db, conversation_id)
                     current_count = conv.run_count if conv else 0
                     from services.context import VERBATIM_WINDOW
                     if current_count > VERBATIM_WINDOW:
-                        # Fetch older runs (beyond the verbatim window) for summary
                         from persistence.runs import get_context_runs
                         from services.summary import build_summary
                         all_older = await get_context_runs(
                             db, conversation_id,
                             limit=current_count - VERBATIM_WINDOW
                         )
-                        # Exclude the most recent VERBATIM_WINDOW runs
                         older_runs = all_older[: max(0, len(all_older) - VERBATIM_WINDOW)]
                         if older_runs:
                             summary_text = build_summary(older_runs)
@@ -168,11 +191,9 @@ async def run(
                     logger.warning(
                         f"[orchestrator] Summary generation failed for {conversation_id}: {summary_err}"
                     )
-                    # Non-fatal — context fallback handles missing summary
 
         except Exception as e:
             logger.error(f"[orchestrator] Failed to persist run {run_id}: {e}")
-            # Don't fail the response — persistence errors are non-fatal
 
     logger.info(
         f"[orchestrator] Run {run_id} complete — mode={arbiter_output.decision_mode} "

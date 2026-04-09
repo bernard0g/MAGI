@@ -8,6 +8,7 @@ export default function SettingsPage() {
   const handleSave = () => {
     save({
       routing_mode: settings.routing_mode,
+      ollama_mode: settings.ollama_mode,
       model_melchior: settings.model_melchior,
       model_balthasar: settings.model_balthasar,
       model_casper: settings.model_casper,
@@ -58,13 +59,88 @@ export default function SettingsPage() {
       {/* ── CONTENT ────────────────────────────────────────────────── */}
       <div className="max-w-7xl mx-auto px-8 md:px-16 py-16 space-y-0 divide-y divide-magi-border/30">
 
-        {/* ── Routing Mode ─────────────────────────────────────────── */}
+        {/* ── Ollama Mode (Local / Cloud) ─────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-10 py-14 first:pt-0">
-
-          {/* Left — label + description */}
           <div>
             <p className="font-mono text-[10px] tracking-[0.3em] text-magi-dim/40 uppercase mb-3">
-              01 — Routing Mode
+              01 — Ollama Mode
+            </p>
+            <h2
+              style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, fontSize: "1.5rem", letterSpacing: "0.1em" }}
+              className="text-magi-text mb-4"
+            >
+              Execution Host
+            </h2>
+            <p className="text-magi-dim/55 text-sm leading-relaxed">
+              Choose where Ollama models run.{" "}
+              <strong className="text-magi-text/70">Local</strong> uses your machine&apos;s Ollama instance.{" "}
+              <strong className="text-magi-text/70">Cloud</strong> calls the Ollama cloud API with an API key.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-5">
+            <div className="flex gap-4 flex-wrap">
+              {["local", "cloud"].map((mode) => (
+                <button
+                  key={mode}
+                  onClick={() => save({ ollama_mode: mode })}
+                  style={{
+                    background: settings.ollama_mode === mode ? "rgba(193,18,31,0.08)" : "#111111",
+                    border: `1px solid ${settings.ollama_mode === mode ? "#c1121f" : "#222222"}`,
+                    borderRadius: "2px",
+                  }}
+                  className={`px-10 py-5 font-mono text-sm tracking-[0.2em] transition-all ${
+                    settings.ollama_mode === mode
+                      ? "text-magi-accent"
+                      : "text-magi-dim/50 hover:text-magi-dim hover:border-magi-border-bright"
+                  }`}
+                >
+                  {mode.toUpperCase()}
+                  {settings.ollama_mode === mode && (
+                    <span className="block text-[9px] tracking-widest text-magi-accent/50 mt-1">ACTIVE</span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {/* Host + API key status */}
+            <div
+              style={{ background: "#111111", border: "1px solid #222222", borderRadius: "2px" }}
+              className="p-4 flex flex-col gap-2"
+            >
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[9px] text-magi-dim/40 tracking-widest w-14 shrink-0">HOST</span>
+                <span className="font-mono text-xs text-magi-text/70 truncate">
+                  {settings.effective_ollama_host}
+                </span>
+              </div>
+              {settings.ollama_mode === "cloud" && (
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-[9px] text-magi-dim/40 tracking-widest w-14 shrink-0">KEY</span>
+                  {settings.api_key_configured ? (
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-magi-approve" />
+                      <span className="font-mono text-xs text-magi-approve">Configured (env)</span>
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-magi-reject" />
+                      <span className="font-mono text-xs text-magi-reject">
+                        Missing — set OLLAMA_API_KEY in .env
+                      </span>
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* ── Routing Mode ─────────────────────────────────────────── */}
+        <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-10 py-14">
+          <div>
+            <p className="font-mono text-[10px] tracking-[0.3em] text-magi-dim/40 uppercase mb-3">
+              02 — Routing Mode
             </p>
             <h2
               style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, fontSize: "1.5rem", letterSpacing: "0.1em" }}
@@ -73,13 +149,12 @@ export default function SettingsPage() {
               Provider
             </h2>
             <p className="text-magi-dim/55 text-sm leading-relaxed">
-              Where agent requests are sent. <strong className="text-magi-text/70">Ollama</strong> calls
-              the local HTTP API directly. <strong className="text-magi-text/70">OpenClaude</strong> routes
-              via the proxy at <span className="font-mono text-magi-dim/60 text-xs">localhost:4000</span>.
+              Select the LLM provider backend.{" "}
+              <strong className="text-magi-text/70">Ollama</strong> uses the host configured above.{" "}
+              <strong className="text-magi-text/70">OpenClaude</strong> routes via a proxy.
             </p>
           </div>
 
-          {/* Right — controls */}
           <div className="flex flex-col gap-5">
             <div className="flex gap-4 flex-wrap">
               {["ollama", "openclaude"].map((mode) => (
@@ -104,21 +179,14 @@ export default function SettingsPage() {
                 </button>
               ))}
             </div>
-            <p className="text-magi-dim/35 text-xs font-mono">
-              {settings.routing_mode === "ollama"
-                ? "→ Direct Ollama HTTP API — no proxy required."
-                : "→ Routes via OpenClaude proxy (localhost:4000). Ensure OpenClaude is running."}
-            </p>
           </div>
         </div>
 
         {/* ── Model Overrides ──────────────────────────────────────── */}
         <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-10 py-14">
-
-          {/* Left */}
           <div>
             <p className="font-mono text-[10px] tracking-[0.3em] text-magi-dim/40 uppercase mb-3">
-              02 — Model Assignment
+              03 — Model Assignment
             </p>
             <h2
               style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, fontSize: "1.5rem", letterSpacing: "0.1em" }}
@@ -127,22 +195,21 @@ export default function SettingsPage() {
               Agent Models
             </h2>
             <p className="text-magi-dim/55 text-sm leading-relaxed">
-              Override which Ollama model each agent uses. Any model available in your
-              local Ollama installation works. Fields save automatically on blur.
+              Override which model each agent uses. Works with both local and cloud Ollama.
+              Fields save automatically on blur.
             </p>
             <p className="text-magi-dim/30 text-xs font-mono mt-4">
-              Example:{" "}
+              Local:{" "}
               <kbd style={{ background: "#080808", border: "1px solid #222222", borderRadius: "2px", padding: "1px 6px" }}>
                 llama3
               </kbd>
-              {" "}or{" "}
+              {" · Cloud: "}
               <kbd style={{ background: "#080808", border: "1px solid #222222", borderRadius: "2px", padding: "1px 6px" }}>
-                mistral
+                gpt-oss:120b
               </kbd>
             </p>
           </div>
 
-          {/* Right */}
           <div className="flex flex-col gap-5">
             {[
               { label: "MELCHIOR", color: "#00b4d8", key: "model_melchior" as const, role: "Analytical · Logical · Precise" },
@@ -197,7 +264,7 @@ export default function SettingsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-10 py-14">
           <div>
             <p className="font-mono text-[10px] tracking-[0.3em] text-magi-dim/40 uppercase mb-3">
-              03 — Persist
+              04 — Persist
             </p>
             <h2
               style={{ fontFamily: "Oswald, sans-serif", fontWeight: 600, fontSize: "1.5rem", letterSpacing: "0.1em" }}
