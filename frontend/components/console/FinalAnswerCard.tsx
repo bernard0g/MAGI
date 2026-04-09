@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import type { ArbiterOutput, Winner } from "@/types/magi";
+import type { ArbiterOutput, DecisionMode, Winner } from "@/types/magi";
 
 const AGENT_COLOR: Record<Winner, string> = {
   melchior: "#00b4d8",
@@ -10,7 +10,7 @@ const AGENT_COLOR: Record<Winner, string> = {
   merged:    "#6e40c9",
 };
 
-const MODE_LABEL: Record<string, string> = {
+const MODE_LABEL: Record<DecisionMode, string> = {
   majority: "Majority Vote",
   merged:   "Merged Output",
   revise:   "Revised Output",
