@@ -15,53 +15,61 @@ export default function NavBar() {
   const pathname = usePathname();
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-magi-border bg-magi-bg/90 backdrop-blur-md">
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-14">
+    <nav className="sticky top-0 z-50 border-b border-magi-border bg-magi-bg/95 backdrop-blur-md">
+      <div className="max-w-screen-2xl mx-auto px-8 flex items-center justify-between h-16">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 group">
-          <div className="relative w-7 h-7">
-            <div className="absolute inset-0 rounded-sm bg-magi-mel rotate-45 opacity-20 group-hover:opacity-40 transition-opacity" />
-            <div className="absolute inset-1 rounded-sm bg-magi-mel rotate-45 opacity-60" />
+          {/* Three-block MAGI motif */}
+          <div className="flex gap-0.5 items-end h-5 flex-shrink-0">
+            <div className="w-1.5 h-3 bg-magi-accent rounded-sm opacity-50" />
+            <div className="w-1.5 h-4 bg-magi-accent rounded-sm opacity-75" />
+            <div className="w-1.5 h-5 bg-magi-accent rounded-sm" />
           </div>
-          <span className="font-mono text-sm font-bold tracking-widest text-magi-mel glow-mel uppercase">
+          <span
+            style={{ fontFamily: "Oswald, sans-serif", fontWeight: 700, letterSpacing: "0.15em", fontSize: "1.25rem" }}
+            className="text-magi-accent uppercase"
+          >
             MAGI
           </span>
-          <span className="font-mono text-xs text-magi-dim tracking-wider hidden md:block">
+          <span className="font-mono text-[10px] text-magi-dim/50 tracking-widest hidden md:block pt-0.5">
             SYSTEM
           </span>
         </Link>
 
         {/* Nav links */}
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
           {NAV_ITEMS.map((item) => {
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative px-4 py-1.5 font-mono text-xs tracking-widest transition-colors duration-200 ${
+                className={`relative px-5 py-2 font-mono text-[11px] tracking-widest transition-colors duration-200 ${
                   active
-                    ? "text-magi-mel"
-                    : "text-magi-dim hover:text-magi-text"
+                    ? "text-magi-accent"
+                    : "text-magi-dim/70 hover:text-magi-text"
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="nav-indicator"
-                    className="absolute inset-0 border-b-2 border-magi-mel bg-magi-mel/5"
+                    className="absolute inset-0 border-b-2 border-magi-accent bg-magi-accent/5"
                     transition={{ type: "spring", duration: 0.4 }}
                   />
                 )}
-                {item.label}
+                <span className="relative">{item.label}</span>
               </Link>
             );
           })}
         </div>
 
-        {/* System status pill */}
-        <div className="flex items-center gap-2 font-mono text-xs text-magi-dim">
-          <span className="w-1.5 h-1.5 rounded-full bg-magi-approve animate-pulse" />
-          <span className="hidden md:block">ONLINE</span>
+        {/* Status */}
+        <div className="flex items-center gap-2 font-mono text-[10px] text-magi-dim/50">
+          <span
+            className="w-1.5 h-1.5 rounded-full bg-magi-approve flex-shrink-0"
+            style={{ boxShadow: "0 0 5px #23863680" }}
+          />
+          <span className="hidden md:block tracking-widest">ONLINE</span>
         </div>
       </div>
     </nav>
