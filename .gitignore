@@ -31,9 +31,8 @@ Thumbs.db
 # Logs
 *.log
 
-#CLAUDE
+# Claude Code
+.claude/
 
-.claude
-docs/superpowers/*
-docs/*
+# Docs (generated)
 docs/
