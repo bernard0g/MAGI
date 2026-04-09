@@ -23,36 +23,47 @@ export default function ThreadRunEntry({ run, index }: Props) {
     : null;
 
   return (
-    <div className="mb-10 last:mb-0">
-      {/* ── User message ─────────────────────────────────────────────────── */}
-      <div className="flex items-start gap-3 mb-3">
-        {/* Index pip */}
-        <span className="font-mono text-[9px] text-magi-dim/50 mt-1 tracking-widest flex-shrink-0 w-5 text-right">
-          {index + 1}
-        </span>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-mono text-[9px] tracking-widest text-magi-dim/70 uppercase">You</span>
-            {ts && (
-              <span className="text-[9px] text-magi-dim/40">{ts}</span>
-            )}
+    <div className="mb-8 last:mb-0">
+      {/* ── User message — right-aligned bubble ──────────────────────────── */}
+      <div className="flex justify-end mb-5">
+        <div
+          className="max-w-[75%] min-w-[120px]"
+          style={{
+            background: "#191919",
+            border: "1px solid #2a2a2a",
+            borderRadius: "2px",
+          }}
+        >
+          <div className="px-5 py-4">
+            <div className="flex items-center justify-between gap-4 mb-2">
+              <span className="font-mono text-[9px] tracking-widest text-magi-dim/70 uppercase">
+                You
+              </span>
+              <div className="flex items-center gap-2">
+                {ts && (
+                  <span className="text-[9px] text-magi-dim/35 font-mono">{ts}</span>
+                )}
+                <span className="font-mono text-[9px] text-magi-dim/25">
+                  #{index + 1}
+                </span>
+              </div>
+            </div>
+            <p className="text-[15px] text-magi-text/90 leading-relaxed whitespace-pre-wrap break-words">
+              {run.prompt}
+            </p>
           </div>
-          <p className="text-[15px] text-magi-text/85 leading-relaxed whitespace-pre-wrap break-words">
-            {run.prompt}
-          </p>
         </div>
       </div>
 
-      {/* ── Final answer (always visible) ───────────────────────────────── */}
+      {/* ── MAGI response — left-aligned ─────────────────────────────────── */}
       {run.arbiter && (
-        <div className="ml-8">
+        <div className="max-w-[90%]">
           <FinalAnswerCard arbiter={run.arbiter} durationMs={run.duration_ms} />
 
           {/* ── Deliberation toggle ───────────────────────────────────── */}
           <button
             onClick={() => setExpanded((v) => !v)}
-            className="flex items-center gap-1.5 mt-2 font-mono text-[10px] text-magi-dim/60 hover:text-magi-dim transition-colors"
+            className="flex items-center gap-1.5 mt-2 font-mono text-[10px] text-magi-dim/50 hover:text-magi-dim transition-colors"
           >
             <motion.span
               animate={{ rotate: expanded ? 180 : 0 }}
@@ -76,7 +87,6 @@ export default function ThreadRunEntry({ run, index }: Props) {
                 style={{ overflow: "hidden" }}
               >
                 <div className="mt-4 space-y-4">
-                  {/* Agent grid */}
                   <div>
                     <p className="font-mono text-[9px] text-magi-dim/50 tracking-widest mb-2 uppercase">
                       Agent Deliberation
@@ -84,7 +94,6 @@ export default function ThreadRunEntry({ run, index }: Props) {
                     <AgentGrid agents={run.agents} loading={false} />
                   </div>
 
-                  {/* Full arbitration details */}
                   <div>
                     <p className="font-mono text-[9px] text-magi-dim/50 tracking-widest mb-2 uppercase">
                       Arbitration
@@ -101,9 +110,6 @@ export default function ThreadRunEntry({ run, index }: Props) {
           </AnimatePresence>
         </div>
       )}
-
-      {/* Separator */}
-      <div className="mt-10 border-b border-magi-border/20 last:border-0" />
     </div>
   );
 }

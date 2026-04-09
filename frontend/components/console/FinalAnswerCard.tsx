@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Markdown from "react-markdown";
 import type { ArbiterOutput, DecisionMode, Winner } from "@/types/magi";
 
 const AGENT_COLOR: Record<Winner, string> = {
@@ -68,10 +69,10 @@ export default function FinalAnswerCard({ arbiter, durationMs }: Props) {
           </div>
         </div>
 
-        {/* Answer — larger text */}
-        <p className="text-magi-text text-base leading-relaxed whitespace-pre-wrap">
-          {arbiter.final_answer}
-        </p>
+        {/* Answer — rendered as markdown */}
+        <div className="magi-prose text-magi-text text-base leading-relaxed">
+          <Markdown>{arbiter.final_answer}</Markdown>
+        </div>
       </div>
     </motion.div>
   );
