@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { AnimatePresence } from "framer-motion";
+import DeleteConversationDialog from "@/components/console/DeleteConversationDialog";
 import type { ConversationOut } from "@/types/magi";
 
 interface Props {
@@ -21,19 +23,15 @@ function timeAgo(iso: string): string {
   return `${Math.floor(diff / 86400)}d ago`;
 }
 
-function decisionColor(conv: ConversationOut): string {
-  return "#00b4d8"; // default mel color; extend if storing last decision mode
-}
-
 interface ItemProps {
   conv: ConversationOut;
   active: boolean;
   onSelect: () => void;
-  onDelete: () => void;
+  onDeleteRequest: () => void;
   onRename: (title: string) => void;
 }
 
-function ConversationItem({ conv, active, onSelect, onDelete, onRename }: ItemProps) {
+function ConversationItem({ conv, active, onSelect, onDeleteRequest, onRename }: ItemProps) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(conv.title);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -51,20 +49,19 @@ function ConversationItem({ conv, active, onSelect, onDelete, onRename }: ItemPr
 
   return (
     <div
-      onClick={onSelect}
+      onClick={!editing ? onSelect : undefined}
       className={`group relative px-3 py-2.5 rounded-sm cursor-pointer transition-all duration-150 border
         ${active
-          ? "border-magi-mel/50 bg-magi-mel/8"
+          ? "border-magi-accent/40 bg-magi-accent/5"
           : "border-transparent hover:border-magi-border hover:bg-magi-surface-2"
         }`}
-      style={active ? { background: "rgba(0,180,216,0.06)" } : undefined}
     >
-      {/* Active indicator bar */}
+      {/* Active indicator */}
       {active && (
-        <div className="absolute left-0 top-1 bottom-1 w-0.5 rounded-full bg-magi-mel" />
+        <div className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-magi-accent" />
       )}
 
-      <div className="pl-1">
+      <div className="pl-1.5">
         {editing ? (
           <input
             ref={inputRef}
@@ -76,35 +73,35 @@ function ConversationItem({ conv, active, onSelect, onDelete, onRename }: ItemPr
               if (e.key === "Escape") { setEditing(false); setDraft(conv.title); }
             }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full bg-transparent border-b border-magi-mel outline-none text-sm text-magi-text font-mono py-0.5"
+            className="w-full bg-transparent border-b border-magi-accent outline-none text-sm text-magi-text font-mono py-0.5"
           />
         ) : (
           <p
-            className="text-sm font-mono text-magi-text truncate leading-snug"
+            className="text-sm font-mono text-magi-text truncate leading-snug pr-10"
             title={conv.title}
           >
             {conv.title}
           </p>
         )}
-        <div className="flex items-center gap-2 mt-1">
-          <span className="text-[10px] text-magi-dim">{timeAgo(conv.updated_at)}</span>
+        <div className="flex items-center gap-2 mt-0.5">
+          <span className="text-[10px] text-magi-dim/60">{timeAgo(conv.updated_at)}</span>
           {conv.run_count > 0 && (
-            <span className="text-[10px] text-magi-dim">
+            <span className="text-[10px] text-magi-dim/40">
               {conv.run_count} {conv.run_count === 1 ? "run" : "runs"}
             </span>
           )}
         </div>
       </div>
 
-      {/* Action buttons (visible on hover) */}
+      {/* Action buttons */}
       <div
-        className="absolute right-2 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center gap-1"
+        className="absolute right-1.5 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center gap-0.5"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           title="Rename"
           onClick={() => { setDraft(conv.title); setEditing(true); }}
-          className="p-1 rounded text-magi-dim hover:text-magi-mel transition-colors"
+          className="p-1.5 rounded text-magi-dim/50 hover:text-magi-dim transition-colors"
         >
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
@@ -113,10 +110,8 @@ function ConversationItem({ conv, active, onSelect, onDelete, onRename }: ItemPr
         </button>
         <button
           title="Delete"
-          onClick={() => {
-            if (confirm(`Delete "${conv.title}"?`)) onDelete();
-          }}
-          className="p-1 rounded text-magi-dim hover:text-magi-cas transition-colors"
+          onClick={onDeleteRequest}
+          className="p-1.5 rounded text-magi-dim/50 hover:text-magi-cas transition-colors"
         >
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polyline points="3 6 5 6 21 6"/>
@@ -138,51 +133,73 @@ export default function ConversationSidebar({
   onDelete,
   onRename,
 }: Props) {
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; title: string } | null>(null);
+
+  const handleConfirmDelete = () => {
+    if (pendingDelete) {
+      onDelete(pendingDelete.id);
+      setPendingDelete(null);
+    }
+  };
+
   return (
-    <aside className="flex flex-col h-full border-r border-magi-border bg-magi-bg w-64 flex-shrink-0">
-      {/* Header */}
-      <div className="flex items-center justify-between px-3 py-3 border-b border-magi-border">
-        <span className="font-mono text-[10px] tracking-widest text-magi-dim uppercase">
-          Conversations
-        </span>
-        <button
-          onClick={onCreate}
-          title="New conversation"
-          className="flex items-center gap-1 px-2 py-1 rounded-sm border border-magi-border hover:border-magi-mel/50
-                     hover:text-magi-mel text-magi-dim transition-all duration-150 text-xs font-mono"
-        >
-          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-          New
-        </button>
-      </div>
+    <>
+      <aside className="flex flex-col h-full border-r border-magi-border bg-magi-bg w-64 flex-shrink-0">
+        {/* Header */}
+        <div className="flex items-center justify-between px-3 py-3 border-b border-magi-border">
+          <span className="font-mono text-[10px] tracking-widest text-magi-dim/70 uppercase">
+            Conversations
+          </span>
+          <button
+            onClick={onCreate}
+            title="New conversation"
+            className="flex items-center gap-1 px-2 py-1 rounded-sm border border-magi-border hover:border-magi-accent/50
+                       hover:text-magi-accent text-magi-dim transition-all duration-150 text-xs font-mono"
+          >
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            New
+          </button>
+        </div>
 
-      {/* List */}
-      <div className="flex-1 overflow-y-auto py-2 px-2 flex flex-col gap-0.5">
-        {loading && conversations.length === 0 && (
-          <div className="text-center text-magi-dim text-xs py-8 font-mono animate-pulse">
-            Loading...
-          </div>
-        )}
+        {/* List */}
+        <div className="flex-1 overflow-y-auto py-2 px-2 flex flex-col gap-0.5">
+          {loading && conversations.length === 0 && (
+            <div className="text-center text-magi-dim/50 text-xs py-8 font-mono animate-pulse">
+              Loading...
+            </div>
+          )}
 
-        {!loading && conversations.length === 0 && (
-          <div className="text-center text-magi-dim/60 text-xs py-10 px-3 font-mono leading-relaxed">
-            No conversations yet.{"\n"}Click &quot;+ New&quot; to start.
-          </div>
-        )}
+          {!loading && conversations.length === 0 && (
+            <div className="text-center text-magi-dim/40 text-xs py-10 px-3 font-mono leading-relaxed">
+              No conversations yet.{"\n"}Click &quot;+ New&quot; to start.
+            </div>
+          )}
 
-        {conversations.map((conv) => (
-          <ConversationItem
-            key={conv.id}
-            conv={conv}
-            active={conv.id === activeId}
-            onSelect={() => onSelect(conv.id)}
-            onDelete={() => onDelete(conv.id)}
-            onRename={(title) => onRename(conv.id, title)}
+          {conversations.map((conv) => (
+            <ConversationItem
+              key={conv.id}
+              conv={conv}
+              active={conv.id === activeId}
+              onSelect={() => onSelect(conv.id)}
+              onDeleteRequest={() => setPendingDelete({ id: conv.id, title: conv.title })}
+              onRename={(title) => onRename(conv.id, title)}
+            />
+          ))}
+        </div>
+      </aside>
+
+      {/* Delete confirmation modal */}
+      <AnimatePresence>
+        {pendingDelete && (
+          <DeleteConversationDialog
+            title={pendingDelete.title}
+            onConfirm={handleConfirmDelete}
+            onCancel={() => setPendingDelete(null)}
           />
-        ))}
-      </div>
-    </aside>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
