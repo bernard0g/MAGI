@@ -201,6 +201,7 @@ html, body {
   box-shadow: 0 0 12px rgba(193,18,31,0.25);
 }
 .btn-danger:active { transform: scale(0.97); }
+.btn-danger:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* Panel */
 .panel {
