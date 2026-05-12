@@ -23,7 +23,7 @@ ollama pull minimax-m2.7:cloud
 cd backend
 pip install -r requirements.txt
 cp ../.env.example .env
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+python -m uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 ### 3. Start the frontend
