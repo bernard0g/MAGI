@@ -9,7 +9,7 @@ from config import settings
 from database import get_db
 from persistence import settings as settings_store
 from providers.ollama import OllamaAdapter
-from providers.openclaude import OpenClaudeAdapter
+from providers.openrouter import OpenRouterAdapter
 
 router = APIRouter(prefix="/api/models", tags=["models"])
 
@@ -36,12 +36,37 @@ async def models_status(db: AsyncSession = Depends(get_db)) -> ModelsStatusRespo
 
     providers: list[ProviderStatus] = []
 
-    # Ollama health — check the currently active host (local or cloud)
-    # Resolve API key: DB-stored key takes priority over env
-    db_key = await settings_store.get_secret(db, "ollama_api_key")
+    # ── OpenRouter health ──────────────────────────────────────────────────
+    or_key = await settings_store.get_secret(db, "openrouter_api_key")
+    if not or_key:
+        or_key = settings.openrouter_api_key
+    if or_key:
+        or_adapter = OpenRouterAdapter(
+            api_key=or_key,
+            base_url=settings.openrouter_base_url,
+        )
+        or_healthy = await or_adapter.health()
+        providers.append(
+            ProviderStatus(
+                name="openrouter",
+                status="healthy" if or_healthy else "unreachable",
+                models=[],  # model list is fetched via /api/settings/models
+            )
+        )
+    else:
+        providers.append(
+            ProviderStatus(
+                name="openrouter",
+                status="no_key",
+                models=[],
+            )
+        )
+
+    # ── Ollama health ──────────────────────────────────────────────────────
+    db_ollama_key = await settings_store.get_secret(db, "ollama_api_key")
     if ollama_mode == "cloud":
         base_url = settings.ollama_cloud_url
-        api_key = db_key or settings.ollama_api_key or None
+        api_key = db_ollama_key or settings.ollama_api_key or None
     else:
         base_url = settings.ollama_base_url
         api_key = None
@@ -57,25 +82,19 @@ async def models_status(db: AsyncSession = Depends(get_db)) -> ModelsStatusRespo
         )
     )
 
-    # OpenClaude (optional)
-    if settings.openclaude_enabled:
-        oc = OpenClaudeAdapter(base_url=settings.openclaude_base_url)
-        oc_healthy = await oc.health()
-        providers.append(
-            ProviderStatus(
-                name="openclaude",
-                status="healthy" if oc_healthy else "unreachable",
-                models=[],
-            )
-        )
+    # Resolve default model based on routing mode
+    if routing_mode == "openrouter":
+        default_model = settings.openrouter_default_model
+    else:
+        default_model = settings.ollama_model_melchior
 
     return ModelsStatusResponse(
         providers=providers,
         routing_mode=routing_mode,
         ollama_mode=ollama_mode,
         agent_model_map={
-            "melchior": db_settings.get("model_melchior", settings.ollama_model_melchior),
-            "balthasar": db_settings.get("model_balthasar", settings.ollama_model_balthasar),
-            "casper": db_settings.get("model_casper", settings.ollama_model_casper),
+            "melchior": db_settings.get("model_melchior") or default_model,
+            "balthasar": db_settings.get("model_balthasar") or default_model,
+            "casper": db_settings.get("model_casper") or default_model,
         },
     )

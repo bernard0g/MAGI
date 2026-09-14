@@ -132,8 +132,10 @@ export default function AgentCard({ agent, output, loading }: AgentCardProps) {
         )}
       </div>
 
-      {/* Body */}
-      {loading && (
+      {/* Body — a card with `output` shows it regardless of the run's overall
+          loading state, so agents that finish first render immediately while
+          the others are still streaming in. */}
+      {!output && loading && (
         <div className="flex flex-col gap-2 flex-1">
           <div className="flex items-center gap-2 text-magi-dim text-xs font-mono">
             <motion.span
@@ -156,13 +158,13 @@ export default function AgentCard({ agent, output, loading }: AgentCardProps) {
         </div>
       )}
 
-      {!loading && !output && (
+      {!output && !loading && (
         <div className="flex-1 flex items-center justify-center text-magi-dim text-xs font-mono">
           STANDBY
         </div>
       )}
 
-      {!loading && output && (
+      {output && (
         <motion.div
           className="flex flex-col gap-3 flex-1"
           initial={{ opacity: 0 }}

@@ -9,13 +9,21 @@ function formatTokens(n: number): string {
   return String(n);
 }
 
+function formatModelName(model: string): string {
+  // "google/gemini-2.5-flash" → "gemini-2.5-flash"
+  const parts = model.split("/");
+  return parts[parts.length - 1];
+}
+
 interface StatusBarProps {
   hasResult?: boolean;
   durationMs?: number;
   totalTokens?: number | null;
+  routingMode?: string;
+  modelUsed?: string;
 }
 
-export default function StatusBar({ hasResult, durationMs, totalTokens }: StatusBarProps) {
+export default function StatusBar({ hasResult, durationMs, totalTokens, routingMode, modelUsed }: StatusBarProps) {
   const [status, setStatus] = useState<ModelsStatus | null>(null);
 
   useEffect(() => {
@@ -28,29 +36,41 @@ export default function StatusBar({ hasResult, durationMs, totalTokens }: Status
     return () => clearInterval(interval);
   }, []);
 
-  const ollama = status?.providers.find((p) => p.name.startsWith("ollama"));
-  const healthy = ollama?.status === "healthy";
+  // Determine provider health
+  const activeProvider = status?.providers.find((p) => {
+    if (status.routing_mode === "openrouter") return p.name === "openrouter";
+    return p.name.startsWith("ollama");
+  });
+  const healthy = activeProvider?.status === "healthy";
+  const noKey = activeProvider?.status === "no_key";
 
-  const modeLabel = ollama?.name === "ollama-cloud" ? "CLOUD" : "LOCAL";
+  // Provider label
+  const providerLabel = routingMode?.toUpperCase() || status?.routing_mode?.toUpperCase() || "—";
 
   return (
     <div className="flex items-center gap-3 px-4 py-1.5 bg-magi-surface border-b border-magi-border font-mono text-[10px] text-magi-dim/60 overflow-x-auto whitespace-nowrap">
       {/* Health dot */}
       <div className="flex items-center gap-1.5">
         <span
-          className={`w-1.5 h-1.5 rounded-full shrink-0 ${healthy ? "bg-magi-approve" : "bg-magi-cas"}`}
+          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+            healthy ? "bg-magi-approve" : noKey ? "bg-magi-bal" : "bg-magi-cas"
+          }`}
           style={healthy ? { boxShadow: "0 0 4px #23863680" } : undefined}
         />
-        <span className={healthy ? "text-magi-dim/50" : "text-magi-cas/80"}>
-          {healthy ? "OPERATIONAL" : "DEGRADED"}
+        <span className={healthy ? "text-magi-dim/50" : noKey ? "text-magi-bal/60" : "text-magi-cas/80"}>
+          {healthy ? "OPERATIONAL" : noKey ? "NO API KEY" : "DEGRADED"}
         </span>
       </div>
 
-      {/* Ollama mode */}
-      {ollama && (
+      {/* Provider */}
+      <span className="text-magi-border/60">·</span>
+      <span className="text-magi-dim/40">{providerLabel}</span>
+
+      {/* Model — show when we know it */}
+      {modelUsed && (
         <>
           <span className="text-magi-border/60">·</span>
-          <span className="text-magi-dim/40">{modeLabel}</span>
+          <span className="text-magi-accent/50">{formatModelName(modelUsed)}</span>
         </>
       )}
 
@@ -59,7 +79,7 @@ export default function StatusBar({ hasResult, durationMs, totalTokens }: Status
         <>
           <span className="text-magi-border/60">·</span>
           <span className="text-magi-dim/40">
-            last run {(durationMs / 1000).toFixed(1)}s
+            {(durationMs / 1000).toFixed(1)}s
           </span>
           {totalTokens != null && totalTokens > 0 && (
             <>

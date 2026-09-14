@@ -15,6 +15,8 @@ class ChatResult:
     """Wraps provider response: the generated content plus optional usage metrics."""
     content: str
     usage: dict[str, Any] = field(default_factory=dict)
+    provider_name: str = ""
+    model_used: str = ""
 
 
 class BaseProvider(ABC):

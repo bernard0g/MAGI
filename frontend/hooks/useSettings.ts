@@ -5,13 +5,15 @@ import { getSettings, updateSettings } from "@/lib/api";
 import type { SettingsMap } from "@/types/magi";
 
 const DEFAULTS: SettingsMap = {
-  routing_mode: "ollama",
+  routing_mode: "openrouter",
   ollama_mode: "local",
-  model_melchior: "minimax-m2.7:cloud",
-  model_balthasar: "minimax-m2.7:cloud",
-  model_casper: "minimax-m2.7:cloud",
+  model_melchior: "google/gemini-2.5-flash",
+  model_balthasar: "google/gemini-2.5-flash",
+  model_casper: "google/gemini-2.5-flash",
   api_key_configured: false,
+  effective_provider: "openrouter",
   effective_ollama_host: "http://localhost:11434",
+  n8n_webhook_configured: false,
 };
 
 export function useSettings() {

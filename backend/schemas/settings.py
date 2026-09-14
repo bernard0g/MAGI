@@ -4,14 +4,16 @@ from pydantic import BaseModel
 
 
 class SettingsMap(BaseModel):
-    routing_mode: str = "ollama"
+    routing_mode: str = "openrouter"
     ollama_mode: str = "local"
-    model_melchior: str = "minimax-m2.7:cloud"
-    model_balthasar: str = "minimax-m2.7:cloud"
-    model_casper: str = "minimax-m2.7:cloud"
+    model_melchior: str = "google/gemini-2.5-flash"
+    model_balthasar: str = "google/gemini-2.5-flash"
+    model_casper: str = "google/gemini-2.5-flash"
     # Read-only computed fields — injected by the GET handler, not persisted
     api_key_configured: bool = False
+    effective_provider: str = "openrouter"
     effective_ollama_host: str = "http://localhost:11434"
+    n8n_webhook_configured: bool = False
 
 
 class SettingsUpdate(BaseModel):

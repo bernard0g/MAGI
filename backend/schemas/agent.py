@@ -20,7 +20,7 @@ class AgentOutput(BaseModel):
 
 class RunRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=8000)
-    routing_mode: str = "ollama"
+    routing_mode: str | None = None  # None = use the routing mode saved in Settings
     conversation_id: str | None = None   # optional; attaches run to a conversation thread
 
 

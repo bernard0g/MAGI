@@ -13,7 +13,13 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://magi:magi@localhost:5432/magi"
     db_echo: bool = False
 
-    # Ollama — shared
+    # ── OpenRouter (recommended — cloud, any model) ──────────────────────
+    openrouter_api_key: str = ""
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    openrouter_default_model: str = "google/gemini-2.5-flash"
+    openrouter_timeout: int = 120
+
+    # ── Ollama (optional — local models) ─────────────────────────────────
     ollama_timeout: int = 120
     ollama_mode: str = "local"  # "local" or "cloud"
 
@@ -22,19 +28,15 @@ class Settings(BaseSettings):
 
     # Ollama — cloud
     ollama_cloud_url: str = "https://ollama.com"
-    ollama_api_key: str = ""  # Bearer token for cloud API; never exposed to frontend
+    ollama_api_key: str = ""  # Bearer token for cloud API
 
-    # Per-agent model names (used by both local and cloud)
-    ollama_model_melchior: str = "minimax-m2.7:cloud"
-    ollama_model_balthasar: str = "minimax-m2.7:cloud"
-    ollama_model_casper: str = "minimax-m2.7:cloud"
+    # Per-agent model names
+    ollama_model_melchior: str = "llama3.1:8b"
+    ollama_model_balthasar: str = "llama3.1:8b"
+    ollama_model_casper: str = "llama3.1:8b"
 
-    # OpenClaude (Phase 2)
-    openclaude_base_url: str = "http://localhost:4000"
-    openclaude_enabled: bool = False
-
-    # Runtime routing (defaults, can be overridden by DB settings)
-    routing_mode: str = "ollama"
+    # Runtime routing: "openrouter" | "ollama"
+    routing_mode: str = "openrouter"
 
     @property
     def cors_origins_list(self) -> list[str]:
@@ -48,8 +50,13 @@ class Settings(BaseSettings):
         return self.ollama_base_url.rstrip("/")
 
     @property
+    def openrouter_key_configured(self) -> bool:
+        return bool(self.openrouter_api_key)
+
+    @property
     def api_key_configured(self) -> bool:
-        return bool(self.ollama_api_key)
+        """Legacy compat — True if any provider has a key configured."""
+        return self.openrouter_key_configured or bool(self.ollama_api_key)
 
 
 settings = Settings()

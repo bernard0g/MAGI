@@ -25,9 +25,13 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - OLLAMA_BASE_URL=http://host.docker.internal:11434
       - CORS_ORIGINS=http://localhost:3000
       - DATABASE_URL=postgresql+asyncpg://magi:magi@db:5432/magi
+      - ROUTING_MODE=${ROUTING_MODE:-openrouter}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      - OPENROUTER_DEFAULT_MODEL=${OPENROUTER_DEFAULT_MODEL:-google/gemini-2.5-flash}
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
     env_file:
       - .env
     depends_on:

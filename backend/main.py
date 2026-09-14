@@ -16,7 +16,7 @@ from database import engine, Base
 import models  # noqa: F401
 
 from api.routes import magi, models as models_route, history
-from api.routes import conversations, runs
+from api.routes import conversations, runs, actions
 from api.routes import settings as settings_router_module
 
 logging.basicConfig(
@@ -77,6 +77,7 @@ app.include_router(conversations.router)
 app.include_router(runs.router)
 app.include_router(settings_router_module.router)
 app.include_router(models_route.router)
+app.include_router(actions.router)
 app.include_router(history.router)          # backward compat
 
 

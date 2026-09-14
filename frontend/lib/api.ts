@@ -9,6 +9,8 @@ import type {
   ConversationOut,
   ConversationListResponse,
   SettingsMap,
+  ModelEntry,
+  MagiStreamEvent,
 } from "@/types/magi";
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -29,6 +31,44 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const text = await res.text();
   if (!text) return undefined as T;
   return JSON.parse(text) as T;
+}
+
+// ── Magi Run (streaming) ─────────────────────────────────────────────────
+// Uses fetch + ReadableStream instead of EventSource because EventSource
+// can't send a POST body. Parses "data: {...}\n\n" SSE framing manually.
+export async function runMagiStream(
+  request: RunRequest,
+  onEvent: (event: MagiStreamEvent) => void,
+  signal?: AbortSignal
+): Promise<void> {
+  const res = await fetch(`${BASE_URL}/api/magi/run/stream`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(request),
+    signal,
+  });
+  if (!res.ok || !res.body) {
+    const body = await res.text().catch(() => res.statusText);
+    throw new Error(`API ${res.status}: ${body}`);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const frames = buffer.split("\n\n");
+    buffer = frames.pop() ?? "";
+    for (const frame of frames) {
+      const line = frame.trim();
+      if (!line.startsWith("data:")) continue;
+      const event = JSON.parse(line.slice(5).trim()) as MagiStreamEvent;
+      onEvent(event);
+    }
+  }
 }
 
 // ── Magi Run ──────────────────────────────────────────────────────────────
@@ -105,16 +145,52 @@ export async function updateSettings(
 }
 
 // ── API key management ───────────────────────────────────────────────────
-export async function setApiKey(apiKey: string): Promise<{ api_key_configured: boolean }> {
+export async function setApiKey(
+  apiKey: string,
+  provider: string = "openrouter"
+): Promise<{ api_key_configured: boolean }> {
   return apiFetch<{ api_key_configured: boolean }>("/api/settings/api-key", {
     method: "PUT",
-    body: JSON.stringify({ api_key: apiKey }),
+    body: JSON.stringify({ api_key: apiKey, provider }),
   });
 }
 
-export async function removeApiKey(): Promise<{ api_key_configured: boolean }> {
-  return apiFetch<{ api_key_configured: boolean }>("/api/settings/api-key", {
+export async function removeApiKey(
+  provider: string = "openrouter"
+): Promise<{ api_key_configured: boolean }> {
+  return apiFetch<{ api_key_configured: boolean }>(
+    `/api/settings/api-key?provider=${provider}`,
+    { method: "DELETE" }
+  );
+}
+
+// ── Available models ──────────────────────────────────────────────────────
+export async function listAvailableModels(): Promise<ModelEntry[]> {
+  return apiFetch<ModelEntry[]>("/api/settings/models");
+}
+
+// ── n8n webhook (action layer) ───────────────────────────────────────────
+export async function setN8nWebhook(
+  webhookUrl: string
+): Promise<{ n8n_webhook_configured: boolean }> {
+  return apiFetch<{ n8n_webhook_configured: boolean }>("/api/settings/n8n-webhook", {
+    method: "PUT",
+    body: JSON.stringify({ webhook_url: webhookUrl }),
+  });
+}
+
+export async function removeN8nWebhook(): Promise<{ n8n_webhook_configured: boolean }> {
+  return apiFetch<{ n8n_webhook_configured: boolean }>("/api/settings/n8n-webhook", {
     method: "DELETE",
+  });
+}
+
+export async function executeAction(
+  runId: string
+): Promise<{ status: "sent" | "blocked"; detail: string }> {
+  return apiFetch<{ status: "sent" | "blocked"; detail: string }>("/api/actions/execute", {
+    method: "POST",
+    body: JSON.stringify({ run_id: runId }),
   });
 }
 

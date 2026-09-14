@@ -8,10 +8,11 @@ import PromptComposer from "@/components/console/PromptComposer";
 import StatusBar from "@/components/console/StatusBar";
 import ConversationSidebar from "@/components/console/ConversationSidebar";
 import ThreadRunEntry from "@/components/console/ThreadRunEntry";
+import AgentGrid from "@/components/console/AgentGrid";
 import type { RunDetail } from "@/types/magi";
 
 export default function ConsolePage() {
-  const { status, result, error, pendingPrompt, run, reset } = useMagiRun();
+  const { status, agents, expectedAgents, result, error, pendingPrompt, run, reset } = useMagiRun();
   const {
     conversations,
     loading: convLoading,
@@ -96,7 +97,7 @@ export default function ConsolePage() {
         id: result.run_id,
         conversation_id: activeId,
         prompt: result.prompt,
-        routing_mode: "ollama",
+        routing_mode: result.routing_mode,
         agents: result.agents,
         arbiter: result.arbiter,
         duration_ms: result.duration_ms,
@@ -109,10 +110,17 @@ export default function ConsolePage() {
 
   const handleSubmit = useCallback(
     async (prompt: string) => {
-      await run(prompt, "ollama", activeId);
-      if (activeId) bumpRunCount(activeId);
+      // No active conversation yet (fresh /console visit) — create one so
+      // the run has somewhere to persist instead of vanishing on refresh.
+      let targetId = activeId;
+      if (!targetId) {
+        const conv = await create();
+        targetId = conv.id;
+      }
+      await run(prompt, undefined, targetId);
+      bumpRunCount(targetId);
     },
-    [run, activeId, bumpRunCount]
+    [run, activeId, create, bumpRunCount]
   );
 
   const handleNewConversation = useCallback(async () => {
@@ -152,7 +160,7 @@ export default function ConsolePage() {
 
       {/* ── Main panel ──────────────────────────────────────────────────── */}
       <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-        <StatusBar hasResult={!!result} durationMs={result?.duration_ms} totalTokens={result?.total_tokens} />
+        <StatusBar hasResult={!!result} durationMs={result?.duration_ms} totalTokens={result?.total_tokens} routingMode={result?.routing_mode} modelUsed={result?.model_used} />
 
         {/* ── Thread scroll area ──────────────────────────────────────── */}
         <div
@@ -240,40 +248,14 @@ export default function ConsolePage() {
                 </div>
               </div>
 
-              {/* MAGI processing skeleton */}
+              {/* MAGI live deliberation — agent cards fill in as each one
+                  finishes streaming, instead of a single opaque skeleton */}
               {loading && (
                 <div className="max-w-[90%]">
-                  <div
-                    className="relative overflow-hidden"
-                    style={{
-                      background: "#111111",
-                      border: "1px solid #222222",
-                      borderRadius: "2px",
-                      borderLeft: "2px solid #c1121f",
-                    }}
-                  >
-                    <div className="px-6 py-5">
-                      <div className="flex items-center gap-2 mb-4">
-                        <span className="font-mono text-[10px] tracking-widest text-magi-accent/70 uppercase font-bold">
-                          MAGI
-                        </span>
-                        <span className="text-magi-dim/30 font-mono text-[10px]">·</span>
-                        <span className="font-mono text-[10px] text-magi-dim/40">Processing deliberation...</span>
-                      </div>
-                      <div className="space-y-2.5">
-                        {[80, 65, 50].map((w, i) => (
-                          <div
-                            key={i}
-                            className="h-3 rounded-sm bg-magi-border/50"
-                            style={{
-                              width: `${w}%`,
-                              animation: `pulse 1.5s ease-in-out ${i * 0.2}s infinite`,
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+                  <p className="font-mono text-[9px] text-magi-dim/50 tracking-widest mb-2 uppercase">
+                    MAGI Deliberating...
+                  </p>
+                  <AgentGrid agents={agents} loading={loading} expectedAgents={expectedAgents} />
                 </div>
               )}
             </div>

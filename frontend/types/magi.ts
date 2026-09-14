@@ -48,7 +48,16 @@ export interface MAGIRunResponse {
   duration_ms: number;
   execution_mode: "fast" | "full";
   total_tokens?: number | null;
+  routing_mode: string;
+  model_used: string;
 }
+
+// ── Streaming (SSE) events from POST /api/magi/run/stream ──────────────────
+export type MagiStreamEvent =
+  | { type: "execution_mode"; mode: "fast" | "full" }
+  | { type: "agent_result"; agent: AgentName; data: AgentOutput }
+  | { type: "result"; data: MAGIRunResponse }
+  | { type: "error"; message: string };
 
 export interface RunSummary {
   id: string;
@@ -95,13 +104,20 @@ export interface SettingsMap {
   model_casper: string;
   // Read-only computed fields from backend
   api_key_configured: boolean;
+  effective_provider: string;
   effective_ollama_host: string;
+  n8n_webhook_configured: boolean;
+}
+
+export interface ModelEntry {
+  id: string;
+  name: string;
 }
 
 // ── Provider / status types ───────────────────────────────────────────────
 export interface ProviderStatus {
   name: string;
-  status: "healthy" | "unreachable";
+  status: "healthy" | "unreachable" | "no_key";
   models: string[];
 }
 

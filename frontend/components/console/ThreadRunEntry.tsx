@@ -59,10 +59,33 @@ export default function ThreadRunEntry({ run, index }: Props) {
       {run.arbiter && (
         <div className="max-w-[90%]">
           <FinalAnswerCard
+            runId={run.id}
             arbiter={run.arbiter}
             durationMs={run.duration_ms}
             totalTokens={run.agents.reduce((sum, a) => sum + (a.token_count ?? 0), 0) || null}
           />
+
+          {/* ── Run metadata (model, mode) ───────────────────────────── */}
+          <div className="flex items-center gap-3 mt-2 flex-wrap">
+            {run.execution_mode && (
+              <span
+                className="font-mono text-[9px] tracking-widest px-2 py-0.5"
+                style={{
+                  border: "1px solid #222222",
+                  borderRadius: "2px",
+                  color: run.execution_mode === "fast" ? "#f4a261" : "#00b4d8",
+                  opacity: 0.6,
+                }}
+              >
+                {run.execution_mode === "fast" ? "FAST PATH" : "FULL DELIBERATION"}
+              </span>
+            )}
+            {run.routing_mode && (
+              <span className="font-mono text-[9px] tracking-widest text-magi-dim/30">
+                {run.routing_mode.toUpperCase()}
+              </span>
+            )}
+          </div>
 
           {/* ── Deliberation toggle ───────────────────────────────────── */}
           <button
