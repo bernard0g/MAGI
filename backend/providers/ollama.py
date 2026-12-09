@@ -27,6 +27,7 @@ class OllamaAdapter(BaseProvider):
     ``Authorization: Bearer <key>`` header on every request, which is
     required by the Ollama cloud API (https://ollama.com).
     """
+    temperature = 0.3  # class-level so experiments can set it (e.g. 0 for reproducibility)
 
     def __init__(
         self,
@@ -58,7 +59,7 @@ class OllamaAdapter(BaseProvider):
             ],
             "stream": False,
             "format": "json",
-            "options": {"temperature": 0.3},
+            "options": {"temperature": self.temperature},
         }
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:

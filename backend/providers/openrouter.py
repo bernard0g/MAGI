@@ -30,6 +30,7 @@ class OpenRouterAdapter(BaseProvider):
     Compatible with any provider that exposes an OpenAI-style
     ``/chat/completions`` endpoint (Together, Groq, local vLLM, etc.).
     """
+    temperature = 0.3  # class-level so experiments can set it (e.g. 0 for reproducibility)
 
     def __init__(
         self,
@@ -65,7 +66,7 @@ class OpenRouterAdapter(BaseProvider):
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
-            "temperature": 0.3,
+            "temperature": self.temperature,
             "response_format": {"type": "json_object"},
         }
 
