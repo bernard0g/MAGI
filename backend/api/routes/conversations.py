@@ -63,7 +63,7 @@ async def update_conversation_title(
     return ConversationOut.model_validate(conv)
 
 
-@router.delete("/{conversation_id}", status_code=204)
+@router.delete("/{conversation_id}", status_code=204, response_model=None)
 async def delete_conversation(
     conversation_id: str,
     db: AsyncSession = Depends(get_db),

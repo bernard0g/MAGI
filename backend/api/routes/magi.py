@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from database import get_db
+from database import AsyncSessionLocal, get_db
 from schemas.agent import RunRequest
 from schemas.arbiter import MAGIRunResponse
 from services import orchestrator
@@ -37,26 +37,27 @@ async def run_magi(
 
 
 @router.post("/run/stream")
-async def run_magi_stream(
-    request: RunRequest,
-    db: AsyncSession = Depends(get_db),
-) -> StreamingResponse:
+async def run_magi_stream(request: RunRequest) -> StreamingResponse:
     """Same as /run, but streams each agent's result as an SSE event as soon as
     it finishes, instead of waiting for all three. Final event is type "result"
     (full MAGIRunResponse) or "error"."""
 
+    # A Depends(get_db) session is closed before the stream body runs, so the stream owns its session.
     async def event_stream():
-        try:
-            async for event in orchestrator.run_stream(
-                prompt=request.prompt,
-                routing_mode=request.routing_mode,
-                conversation_id=request.conversation_id,
-                db=db,
-            ):
-                yield f"data: {json.dumps(event)}\n\n"
-        except Exception as e:
-            logger.exception(f"Streamed orchestration failed: {e}")
-            yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"
+        async with AsyncSessionLocal() as db:
+            try:
+                async for event in orchestrator.run_stream(
+                    prompt=request.prompt,
+                    routing_mode=request.routing_mode,
+                    conversation_id=request.conversation_id,
+                    db=db,
+                ):
+                    yield f"data: {json.dumps(event)}\n\n"
+                await db.commit()
+            except Exception as e:
+                await db.rollback()
+                logger.exception(f"Streamed orchestration failed: {e}")
+                yield f"data: {json.dumps({'type': 'error', 'message': str(e)})}\n\n"
 
     return StreamingResponse(
         event_stream(),

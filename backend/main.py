@@ -6,6 +6,11 @@ import logging
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
+import truststore
+
+# Use the OS certificate store, so antivirus HTTPS scanning (e.g. Kaspersky) doesn't break provider calls.
+truststore.inject_into_ssl()
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
