@@ -9,7 +9,7 @@
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![Ollama](https://img.shields.io/badge/Ollama%20%2F%20OpenRouter-LLMs-555555)
 ![n8n](https://img.shields.io/badge/n8n-action%20layer-EA4B71?logo=n8n&logoColor=white)
-[![Dataset DOI](https://img.shields.io/badge/dataset-10.5281%2Fzenodo.25016390-blue)](https://doi.org/10.5281/zenodo.25016390)
+[![Preprint DOI](https://img.shields.io/badge/preprint-10.5281%2Fzenodo.25025437-blue)](https://doi.org/10.5281/zenodo.25025437) [![Dataset DOI](https://img.shields.io/badge/dataset-10.5281%2Fzenodo.25016390-blue)](https://doi.org/10.5281/zenodo.25016390)
 
 ![MAGI home](assets/home.png)
 
@@ -77,7 +77,7 @@ MAGI is the **decision layer**; [n8n](https://n8n.io) is the **execution layer**
 Every answer and every agent's vote are public: [Hugging Face](https://huggingface.co/datasets/bernard0g/magi-deliberation-pilot) · [doi:10.5281/zenodo.25016390](https://doi.org/10.5281/zenodo.25016390)
 
 ### 2. Preprint: role conflation
-**When the Fact-Checker Holds the Veto: Role Conflation in Multi-Agent LLM Arbitration**, Bernardo Gomes (2026). Preprint, not peer-reviewed.
+**When the Fact-Checker Holds the Veto: Role Conflation in Multi-Agent LLM Arbitration**, Bernardo Gomes (2026). Preprint, not peer-reviewed: [doi:10.5281/zenodo.25025437](https://doi.org/10.5281/zenodo.25025437)
 Paper, code, data and labels: [bernard0g/magi-role-conflation](https://github.com/bernard0g/magi-role-conflation)
 
 CASPER reports factual errors and safety problems through the same `reject`, and Rule 1 blocks on any confident `reject`. When a question has a false premise ("Why did Faker leave T1 in 2018?" He didn't), CASPER correctly flags a factual error, and the arbiter blocks an answer that was right. The study measured this in a **pre-registered** experiment with 120 prompts:
@@ -173,11 +173,13 @@ If you use MAGI, the pilot data or the study, please cite:
 
 ```bibtex
 @misc{gomes2026roleconflation,
-  author = {Gomes, Bernardo},
-  title  = {When the Fact-Checker Holds the Veto: Role Conflation in Multi-Agent LLM Arbitration},
-  year   = {2026},
-  note   = {Preprint},
-  url    = {https://github.com/bernard0g/magi-role-conflation}
+  author    = {Gomes, Bernardo},
+  title     = {When the Fact-Checker Holds the Veto: Role Conflation in Multi-Agent LLM Arbitration},
+  year      = {2026},
+  publisher = {Zenodo},
+  note      = {Preprint},
+  doi       = {10.5281/zenodo.25025437},
+  url       = {https://doi.org/10.5281/zenodo.25025437}
 }
 
 @dataset{gomes2026magi,
