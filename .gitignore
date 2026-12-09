@@ -36,3 +36,14 @@ Thumbs.db
 
 # Docs (generated)
 docs/
+# Any other env file (keep the documented examples)
+.env.*
+!.env.example
+
+# Local data and keys
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+task.md

@@ -22,7 +22,7 @@ _DEFAULTS: dict[str, Any] = {
 }
 
 # Keys that must NEVER appear in public settings responses
-_SECRET_KEYS = frozenset({"ollama_api_key"})
+_SECRET_KEYS = frozenset({"ollama_api_key", "openrouter_api_key", "n8n_webhook_url"})
 
 
 async def get_all(db: AsyncSession) -> dict[str, Any]:
